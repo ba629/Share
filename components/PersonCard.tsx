@@ -14,7 +14,9 @@ type PersonCardProps = {
   nameError?: string;
   itemErrors?: Record<string, string>;
   disableRemove: boolean;
+  showWeight: boolean;
   onNameChange: (id: string, name: string) => void;
+  onWeightChange: (id: string, weight: number) => void;
   onAddItem: (personId: string) => void;
   onUpdateItem: (personId: string, itemId: string, patch: Partial<FoodItem>) => void;
   onRemoveItem: (personId: string, itemId: string) => void;
@@ -38,7 +40,9 @@ export function PersonCard({
   nameError,
   itemErrors,
   disableRemove,
+  showWeight,
   onNameChange,
+  onWeightChange,
   onAddItem,
   onUpdateItem,
   onRemoveItem,
@@ -102,6 +106,20 @@ export function PersonCard({
         />
         {nameError && <p className="text-xs font-bold text-rose-600 dark:text-rose-300">{nameError}</p>}
       </label>
+
+      {showWeight && (
+        <label className="mt-3 block space-y-1.5">
+          <span className="text-sm font-bold text-zinc-700 dark:text-zinc-200">น้ำหนักการหาร</span>
+          <input
+            inputMode="decimal"
+            value={String(person.weight ?? 1)}
+            onChange={(event) => onWeightChange(person.id, toNumber(event.target.value))}
+            onWheel={(event) => event.currentTarget.blur()}
+            className="h-12 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 text-right text-base font-black text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/12 dark:border-white/10 dark:bg-zinc-950 dark:text-white"
+            placeholder="1"
+          />
+        </label>
+      )}
 
       <div className="mt-4 rounded-[1.35rem] bg-zinc-50 p-3 dark:bg-zinc-950">
         <div className="mb-3 flex items-center justify-between gap-3">

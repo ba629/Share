@@ -21,6 +21,7 @@ import { ExpenseSettings } from "@/components/ExpenseSettings";
 import { PersonCard } from "@/components/PersonCard";
 import { ReceiptOcrPanel } from "@/components/ReceiptOcrPanel";
 import { ResultCard } from "@/components/ResultCard";
+import { SharedItemsPanel } from "@/components/SharedItemsPanel";
 import { SplitMethodTabs } from "@/components/SplitMethodTabs";
 import { SummaryBar } from "@/components/SummaryBar";
 import {
@@ -41,10 +42,15 @@ import {
   samplePeople,
   type AccountProfile,
   type CalculationResult,
+  type DiscountSplitMode,
   type DiscountType,
+  type ExpenseMode,
   type FoodItem,
+  type PaymentStatus,
   type Person,
   type PersonResult,
+  type RoundingMode,
+  type SharedItem,
   type SplitMode
 } from "@/lib/fairmeal";
 import type { OcrReceiptResult } from "@/lib/ocr";
@@ -64,28 +70,62 @@ type ExpenseField = "delivery";
 type PercentField = "servicePercent" | "vatPercent";
 type SavedState = {
   people: Person[];
+  sharedItems: SharedItem[];
   discountType: DiscountType;
+  discountSplitMode: DiscountSplitMode;
   discount: string;
+  serviceMode: ExpenseMode;
   servicePercent: string;
+  vatMode: ExpenseMode;
   vatPercent: string;
+  deliveryMode: ExpenseMode;
   delivery: string;
   splitMode: SplitMode;
+  roundingMode: RoundingMode;
   accountName: string;
   promptpayNumber: string;
   accountProfiles: AccountProfile[];
   activeProfileId: string;
   billName: string;
+  paymentStatuses: Record<string, PaymentStatus>;
+  history: BillHistoryItem[];
   promptPayId?: string;
+};
+
+type BillHistoryItem = {
+  id: string;
+  billName: string;
+  date: string;
+  people: Person[];
+  sharedItems: SharedItem[];
+  discountType: DiscountType;
+  discountSplitMode: DiscountSplitMode;
+  discount: string;
+  serviceMode: ExpenseMode;
+  servicePercent: string;
+  vatMode: ExpenseMode;
+  vatPercent: string;
+  deliveryMode: ExpenseMode;
+  delivery: string;
+  splitMode: SplitMode;
+  roundingMode: RoundingMode;
+  netTotalCents: number;
 };
 
 export default function Home() {
   const [people, setPeople] = useState<Person[]>(samplePeople);
+  const [sharedItems, setSharedItems] = useState<SharedItem[]>([]);
   const [discountType, setDiscountType] = useState<DiscountType>("amount");
+  const [discountSplitMode, setDiscountSplitMode] = useState<DiscountSplitMode>("proportional");
   const [discount, setDiscount] = useState("20");
+  const [serviceMode, setServiceMode] = useState<ExpenseMode>("percent");
   const [servicePercent, setServicePercent] = useState("0");
+  const [vatMode, setVatMode] = useState<ExpenseMode>("percent");
   const [vatPercent, setVatPercent] = useState("0");
+  const [deliveryMode, setDeliveryMode] = useState<ExpenseMode>("amount");
   const [delivery, setDelivery] = useState("0");
-  const [splitMode, setSplitMode] = useState<SplitMode>("proportional-discount");
+  const [splitMode, setSplitMode] = useState<SplitMode>("fair");
+  const [roundingMode, setRoundingMode] = useState<RoundingMode>("none");
   const [accountName, setAccountName] = useState("");
   const [promptpayNumber, setPromptpayNumber] = useState("");
   const [accountProfiles, setAccountProfiles] = useState<AccountProfile[]>([]);
@@ -93,7 +133,8 @@ export default function Home() {
   const [billName, setBillName] = useState("");
   const [qrCodes, setQrCodes] = useState<Record<string, string>>({});
   const [summaryQrCode, setSummaryQrCode] = useState("");
-  const [paidPeople, setPaidPeople] = useState<Record<string, boolean>>({});
+  const [paymentStatuses, setPaymentStatuses] = useState<Record<string, PaymentStatus>>({});
+  const [history, setHistory] = useState<BillHistoryItem[]>([]);
   const [toast, setToast] = useState("");
   const [qrError, setQrError] = useState("");
   const [exportingPersonId, setExportingPersonId] = useState("");
@@ -106,17 +147,25 @@ export default function Home() {
     const savedState = readSavedState();
     if (savedState) {
       setPeople(savedState.people);
+      setSharedItems(savedState.sharedItems);
       setDiscountType(savedState.discountType);
+      setDiscountSplitMode(savedState.discountSplitMode);
       setDiscount(savedState.discount);
+      setServiceMode(savedState.serviceMode);
       setServicePercent(savedState.servicePercent);
+      setVatMode(savedState.vatMode);
       setVatPercent(savedState.vatPercent);
+      setDeliveryMode(savedState.deliveryMode);
       setDelivery(savedState.delivery);
       setSplitMode(savedState.splitMode);
+      setRoundingMode(savedState.roundingMode);
       setAccountName(savedState.accountName);
       setPromptpayNumber(savedState.promptpayNumber);
       setAccountProfiles(savedState.accountProfiles);
       setActiveProfileId(savedState.activeProfileId);
       setBillName(savedState.billName);
+      setPaymentStatuses(savedState.paymentStatuses);
+      setHistory(savedState.history);
     }
 
     const savedTheme = window.localStorage.getItem(THEME_KEY);
@@ -139,54 +188,117 @@ export default function Home() {
     if (!hydrated) return;
     const state: SavedState = {
       people,
+      sharedItems,
       discountType,
+      discountSplitMode,
       discount,
+      serviceMode,
       servicePercent,
+      vatMode,
       vatPercent,
+      deliveryMode,
       delivery,
       splitMode,
+      roundingMode,
       accountName,
       promptpayNumber,
       accountProfiles,
       activeProfileId,
-      billName
+      billName,
+      paymentStatuses,
+      history
     };
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [
     hydrated,
     people,
+    sharedItems,
     discountType,
+    discountSplitMode,
     discount,
+    serviceMode,
     servicePercent,
+    vatMode,
     vatPercent,
+    deliveryMode,
     delivery,
     splitMode,
+    roundingMode,
     accountName,
     promptpayNumber,
     accountProfiles,
     activeProfileId,
-    billName
+    billName,
+    paymentStatuses,
+    history
   ]);
 
   const calculation = useMemo(
-    () => calculateSplit(people, discountType, discount, servicePercent, vatPercent, delivery, splitMode),
-    [people, discountType, discount, servicePercent, vatPercent, delivery, splitMode]
+    () =>
+      calculateSplit(
+        people,
+        sharedItems,
+        discountType,
+        discount,
+        discountSplitMode,
+        serviceMode,
+        servicePercent,
+        vatMode,
+        vatPercent,
+        deliveryMode,
+        delivery,
+        splitMode,
+        roundingMode
+      ),
+    [
+      people,
+      sharedItems,
+      discountType,
+      discount,
+      discountSplitMode,
+      serviceMode,
+      servicePercent,
+      vatMode,
+      vatPercent,
+      deliveryMode,
+      delivery,
+      splitMode,
+      roundingMode
+    ]
   );
 
   const validation = useMemo(
     () =>
       buildValidation(
         people,
+        sharedItems,
         discountType,
         discount,
+        serviceMode,
         servicePercent,
+        vatMode,
         vatPercent,
+        deliveryMode,
         delivery,
         accountName,
         promptpayNumber,
         calculation
       ),
-    [people, discountType, discount, servicePercent, vatPercent, delivery, accountName, promptpayNumber, calculation]
+    [
+      people,
+      sharedItems,
+      discountType,
+      discount,
+      serviceMode,
+      servicePercent,
+      vatMode,
+      vatPercent,
+      deliveryMode,
+      delivery,
+      accountName,
+      promptpayNumber,
+      calculation
+    ]
   );
 
   const canGenerateQr =
@@ -225,16 +337,29 @@ export default function Home() {
     setQrCodes({});
   }, []);
 
+  const updatePersonWeight = useCallback((id: string, weight: number) => {
+    setPeople((current) =>
+      current.map((person) => (person.id === id ? { ...person, weight } : person))
+    );
+    setQrCodes({});
+  }, []);
+
   const addPerson = useCallback(() => {
     setPeople((current) => [
       ...current,
-      { id: createId(), name: "", items: [createFoodItem()] }
+      { id: createId(), name: "", weight: 1, items: [createFoodItem()] }
     ]);
     setQrCodes({});
   }, []);
 
   const removePerson = useCallback((id: string) => {
     setPeople((current) => current.filter((person) => person.id !== id));
+    setSharedItems((current) =>
+      current.map((item) => ({
+        ...item,
+        participantIds: item.participantIds.filter((participantId) => participantId !== id)
+      }))
+    );
     setQrCodes({});
   }, []);
 
@@ -279,9 +404,49 @@ export default function Home() {
     setQrCodes({});
   }, []);
 
-  const formatExpenseField = useCallback((field: ExpenseField) => {
-    if (field === "delivery") setDelivery((value) => formatMoneyInput(value));
+  const addSharedItem = useCallback(() => {
+    setSharedItems((current) => [
+      ...current,
+      {
+        id: createId(),
+        name: "",
+        price: 0,
+        participantIds: people.map((person) => person.id)
+      }
+    ]);
+    setQrCodes({});
+  }, [people]);
+
+  const updateSharedItem = useCallback((id: string, patch: Partial<SharedItem>) => {
+    setSharedItems((current) =>
+      current.map((item) => (item.id === id ? { ...item, ...patch } : item))
+    );
+    setQrCodes({});
   }, []);
+
+  const removeSharedItem = useCallback((id: string) => {
+    setSharedItems((current) => current.filter((item) => item.id !== id));
+    setQrCodes({});
+  }, []);
+
+  const toggleSharedParticipant = useCallback((itemId: string, participantId: string) => {
+    setSharedItems((current) =>
+      current.map((item) => {
+        if (item.id !== itemId) return item;
+        const participantIds = item.participantIds.includes(participantId)
+          ? item.participantIds.filter((id) => id !== participantId)
+          : [...item.participantIds, participantId];
+        return { ...item, participantIds };
+      })
+    );
+    setQrCodes({});
+  }, []);
+
+  const formatExpenseField = useCallback((field: ExpenseField) => {
+    if (field === "delivery") {
+      setDelivery((value) => (deliveryMode === "percent" ? formatPercentInput(value) : formatMoneyInput(value)));
+    }
+  }, [deliveryMode]);
 
   const formatDiscount = useCallback(() => {
     setDiscount((value) =>
@@ -290,9 +455,17 @@ export default function Home() {
   }, [discountType]);
 
   const formatPercentField = useCallback((field: PercentField) => {
-    if (field === "servicePercent") setServicePercent((value) => formatPercentInput(value));
-    if (field === "vatPercent") setVatPercent((value) => formatPercentInput(value));
-  }, []);
+    if (field === "servicePercent") {
+      setServicePercent((value) =>
+        serviceMode === "percent" ? formatPercentInput(value) : formatMoneyInput(value)
+      );
+    }
+    if (field === "vatPercent") {
+      setVatPercent((value) =>
+        vatMode === "percent" ? formatPercentInput(value) : formatMoneyInput(value)
+      );
+    }
+  }, [serviceMode, vatMode]);
 
   const selectAccountProfile = useCallback(
     (id: string) => {
@@ -497,40 +670,122 @@ export default function Home() {
     [qrCodes]
   );
 
-  const togglePaid = useCallback((id: string) => {
-    setPaidPeople((current) => ({ ...current, [id]: !current[id] }));
+  const changePaymentStatus = useCallback((id: string, status: PaymentStatus) => {
+    setPaymentStatuses((current) => ({ ...current, [id]: status }));
+    if (status === "paid") triggerConfetti(setShowConfetti);
+  }, []);
+
+  const saveHistorySnapshot = useCallback(() => {
+    const snapshot: BillHistoryItem = {
+      id: createId(),
+      billName: billName.trim() || "FairMeal bill",
+      date: new Date().toISOString(),
+      people,
+      sharedItems,
+      discountType,
+      discountSplitMode,
+      discount,
+      serviceMode,
+      servicePercent,
+      vatMode,
+      vatPercent,
+      deliveryMode,
+      delivery,
+      splitMode,
+      roundingMode,
+      netTotalCents: calculation.netTotalCents
+    };
+    setHistory((current) => [snapshot, ...current].slice(0, 8));
+    setToast("บันทึกบิลไว้ในประวัติแล้ว");
+    window.setTimeout(() => setToast(""), 1800);
+  }, [
+    billName,
+    calculation.netTotalCents,
+    delivery,
+    deliveryMode,
+    discount,
+    discountSplitMode,
+    discountType,
+    people,
+    roundingMode,
+    serviceMode,
+    servicePercent,
+    sharedItems,
+    splitMode,
+    vatMode,
+    vatPercent
+  ]);
+
+  const loadHistorySnapshot = useCallback((snapshot: BillHistoryItem) => {
+    setBillName(snapshot.billName);
+    setPeople(snapshot.people);
+    setSharedItems(snapshot.sharedItems);
+    setDiscountType(snapshot.discountType);
+    setDiscountSplitMode(snapshot.discountSplitMode);
+    setDiscount(snapshot.discount);
+    setServiceMode(snapshot.serviceMode);
+    setServicePercent(snapshot.servicePercent);
+    setVatMode(snapshot.vatMode);
+    setVatPercent(snapshot.vatPercent);
+    setDeliveryMode(snapshot.deliveryMode);
+    setDelivery(snapshot.delivery);
+    setSplitMode(snapshot.splitMode);
+    setRoundingMode(snapshot.roundingMode);
+    setQrCodes({});
+    setPaymentStatuses({});
+    setToast("เปิดบิลจากประวัติแล้ว");
+    window.setTimeout(() => setToast(""), 1800);
   }, []);
 
   const clearAll = useCallback(() => {
     setPeople([]);
+    setSharedItems([]);
     setDiscountType("amount");
+    setDiscountSplitMode("proportional");
     setDiscount("0");
+    setServiceMode("percent");
     setServicePercent("0");
+    setVatMode("percent");
     setVatPercent("0");
+    setDeliveryMode("amount");
     setDelivery("0");
-    setSplitMode("proportional-discount");
+    setSplitMode("fair");
+    setRoundingMode("none");
     setAccountName("");
     setPromptpayNumber("");
     setActiveProfileId("");
     setBillName("");
     setQrCodes({});
     setSummaryQrCode("");
-    setPaidPeople({});
+    setPaymentStatuses({});
     setQrError("");
     setToast("ล้างข้อมูลแล้ว");
   }, []);
 
   const loadSample = useCallback(() => {
     setPeople(samplePeople);
+    setSharedItems([
+      {
+        id: "sample-shared-1",
+        name: "หม้อไฟแชร์",
+        price: 120,
+        participantIds: samplePeople.map((person) => person.id)
+      }
+    ]);
     setDiscountType("amount");
+    setDiscountSplitMode("proportional");
     setDiscount("20");
+    setServiceMode("percent");
     setServicePercent("0");
+    setVatMode("percent");
     setVatPercent("0");
+    setDeliveryMode("amount");
     setDelivery("0");
-    setSplitMode("proportional-discount");
+    setSplitMode("fair");
+    setRoundingMode("none");
     setBillName("ตัวอย่าง FairMeal");
     setQrCodes({});
-    setPaidPeople({});
+    setPaymentStatuses({});
     setQrError("");
     setToast("โหลดตัวอย่างแล้ว");
   }, []);
@@ -606,9 +861,12 @@ export default function Home() {
     setServicePercent(formatPercentInput(String(receipt.serviceCharge)));
     setVatPercent(formatPercentInput(String(receipt.vat)));
     setDelivery(formatMoneyInput(String(deliveryFeeCents / 100)));
+    setServiceMode("percent");
+    setVatMode("percent");
+    setDeliveryMode("amount");
     setBillName(receipt.restaurantName.trim());
     setQrCodes({});
-    setPaidPeople({});
+    setPaymentStatuses({});
     setToast("นำเข้ารายการจาก OCR แล้ว");
   }, [people]);
 
@@ -675,33 +933,51 @@ export default function Home() {
                   <EmptyState key="empty" onAddPerson={addPerson} />
                 ) : (
                   <motion.div key="people" layout className="space-y-3">
-                    {people.map((person, index) => (
-                      <PersonCard
-                        key={person.id}
-                        person={person}
-                        index={index}
-                        sharePercent={getSharePercent(person, calculation.originalTotalCents)}
-                        personTotalCents={getPersonFoodCents(person)}
-                        nameError={validation.personErrors[person.id]?.name}
-                        itemErrors={validation.personErrors[person.id]?.items}
-                        disableRemove={people.length <= 1}
-                        onNameChange={updatePersonName}
-                        onAddItem={addFoodItem}
-                        onUpdateItem={updateFoodItem}
-                        onRemoveItem={removeFoodItem}
-                        onRemove={removePerson}
-                      />
-                    ))}
+                    {people.map((person, index) => {
+                      const result = calculation.results.find((item) => item.id === person.id);
+                      return (
+                        <PersonCard
+                          key={person.id}
+                          person={person}
+                          index={index}
+                          sharePercent={getSharePercent(result?.foodCents ?? getPersonFoodCents(person), calculation.originalTotalCents)}
+                          personTotalCents={getPersonFoodCents(person)}
+                          nameError={validation.personErrors[person.id]?.name}
+                          itemErrors={validation.personErrors[person.id]?.items}
+                          disableRemove={people.length <= 1}
+                          showWeight={splitMode === "weighted"}
+                          onNameChange={updatePersonName}
+                          onWeightChange={updatePersonWeight}
+                          onAddItem={addFoodItem}
+                          onUpdateItem={updateFoodItem}
+                          onRemoveItem={removeFoodItem}
+                          onRemove={removePerson}
+                        />
+                      );
+                    })}
                   </motion.div>
                 )}
               </AnimatePresence>
             </section>
 
+            <SharedItemsPanel
+              people={people}
+              sharedItems={sharedItems}
+              onAdd={addSharedItem}
+              onUpdate={updateSharedItem}
+              onRemove={removeSharedItem}
+              onToggleParticipant={toggleSharedParticipant}
+            />
+
             <ExpenseSettings
               discountType={discountType}
+              discountSplitMode={discountSplitMode}
               discount={discount}
+              serviceMode={serviceMode}
               servicePercent={servicePercent}
+              vatMode={vatMode}
               vatPercent={vatPercent}
+              deliveryMode={deliveryMode}
               delivery={delivery}
               errors={validation.expenseErrors}
               onDiscountTypeChange={(value) => {
@@ -711,16 +987,41 @@ export default function Home() {
                 );
                 setQrCodes({});
               }}
+              onDiscountSplitModeChange={(value) => {
+                setDiscountSplitMode(value);
+                setQrCodes({});
+              }}
               onDiscountChange={(value) => {
                 setDiscount(value);
+                setQrCodes({});
+              }}
+              onServiceModeChange={(value) => {
+                setServiceMode(value);
+                setServicePercent((current) =>
+                  value === "percent" ? formatPercentInput(current) : formatMoneyInput(current)
+                );
                 setQrCodes({});
               }}
               onServicePercentChange={(value) => {
                 setServicePercent(value);
                 setQrCodes({});
               }}
+              onVatModeChange={(value) => {
+                setVatMode(value);
+                setVatPercent((current) =>
+                  value === "percent" ? formatPercentInput(current) : formatMoneyInput(current)
+                );
+                setQrCodes({});
+              }}
               onVatPercentChange={(value) => {
                 setVatPercent(value);
+                setQrCodes({});
+              }}
+              onDeliveryModeChange={(value) => {
+                setDeliveryMode(value);
+                setDelivery((current) =>
+                  value === "percent" ? formatPercentInput(current) : formatMoneyInput(current)
+                );
                 setQrCodes({});
               }}
               onDeliveryChange={(value) => {
@@ -734,8 +1035,13 @@ export default function Home() {
 
             <SplitMethodTabs
               value={splitMode}
+              roundingMode={roundingMode}
               onChange={(value) => {
                 setSplitMode(value);
+                setQrCodes({});
+              }}
+              onRoundingChange={(value) => {
+                setRoundingMode(value);
                 setQrCodes({});
               }}
             />
@@ -772,7 +1078,10 @@ export default function Home() {
               promptpayNumber={promptpayNumber}
               summaryQrCode={summaryQrCode}
               isSharing={sharingSummary}
+              history={history}
               onBillNameChange={setBillName}
+              onSaveHistory={saveHistorySnapshot}
+              onLoadHistory={loadHistorySnapshot}
               onShare={shareAllSummary}
             />
           </aside>
@@ -814,10 +1123,10 @@ export default function Home() {
                     qrCode={qrCodes[result.id]}
                     accountName={accountName}
                     promptpayNumber={promptpayNumber}
-                    isPaid={Boolean(paidPeople[result.id])}
+                    paymentStatus={paymentStatuses[result.id] ?? "pending"}
                     shareCardId={getShareCardElementId(result.id)}
                     isExporting={exportingPersonId === result.id}
-                    onTogglePaid={togglePaid}
+                    onStatusChange={changePaymentStatus}
                     onCopy={copyAmount}
                     onShareLine={sharePersonToLine}
                     onShareCard={sharePersonCard}
@@ -871,7 +1180,10 @@ function FinalSummaryCard({
   promptpayNumber,
   summaryQrCode,
   isSharing,
+  history,
   onBillNameChange,
+  onSaveHistory,
+  onLoadHistory,
   onShare
 }: {
   calculation: CalculationResult;
@@ -880,7 +1192,10 @@ function FinalSummaryCard({
   promptpayNumber: string;
   summaryQrCode: string;
   isSharing: boolean;
+  history: BillHistoryItem[];
   onBillNameChange: (value: string) => void;
+  onSaveHistory: () => void;
+  onLoadHistory: (item: BillHistoryItem) => void;
   onShare: () => void;
 }) {
   const displayAccountName = accountName.trim() || "ยังไม่ได้กรอกชื่อบัญชี";
@@ -911,11 +1226,15 @@ function FinalSummaryCard({
 
       <dl className="mt-4 space-y-2">
         <SummaryRow label="ยอดก่อนลด" value={calculation.originalTotalCents} />
+        <SummaryRow label="รายการแชร์" value={calculation.sharedTotalCents} />
         <SummaryTextRow label="ส่วนลดที่กรอก" value={formatDiscountEntered(calculation)} />
         <SummaryRow label="มูลค่าส่วนลดจริง" value={-calculation.discountCents} />
         <SummaryRow label="Service Charge" value={calculation.serviceCents} />
         <SummaryRow label="VAT" value={calculation.vatCents} />
         <SummaryRow label="ค่าส่ง" value={calculation.deliveryFeeCents} />
+        {calculation.roundingMode !== "none" && (
+          <SummaryRow label="ปรับปัดเศษ" value={calculation.roundingAdjustmentCents} />
+        )}
       </dl>
 
       <div className="mt-4 rounded-3xl bg-emerald-600 p-4 text-white shadow-lg shadow-emerald-600/20">
@@ -960,6 +1279,43 @@ function FinalSummaryCard({
         {isSharing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Share2 className="h-5 w-5" />}
         {isSharing ? "กำลังแชร์..." : "แชร์สรุปทั้งหมด"}
       </button>
+
+      <button
+        type="button"
+        onClick={onSaveHistory}
+        disabled={calculation.results.length === 0}
+        className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-5 py-3 font-black text-zinc-800 transition hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-900 dark:focus:ring-offset-zinc-950"
+      >
+        บันทึกเข้าประวัติ
+      </button>
+
+      {history.length > 0 && (
+        <div className="mt-4 rounded-3xl bg-zinc-50 p-3 dark:bg-zinc-950">
+          <p className="px-1 text-sm font-black text-zinc-800 dark:text-zinc-100">ประวัติล่าสุด</p>
+          <div className="mt-2 space-y-2">
+            {history.slice(0, 3).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onLoadHistory(item)}
+                className="flex w-full items-center justify-between gap-3 rounded-2xl bg-white px-3 py-2 text-left transition hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-black text-zinc-950 dark:text-white">
+                    {item.billName}
+                  </span>
+                  <span className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                    {new Date(item.date).toLocaleDateString("th-TH")}
+                  </span>
+                </span>
+                <span className="shrink-0 text-sm font-black text-emerald-700 dark:text-emerald-300">
+                  {formatMoney(item.netTotalCents)}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -1041,10 +1397,14 @@ function ConfettiBurst({ show }: { show: boolean }) {
 
 function buildValidation(
   people: Person[],
+  sharedItems: SharedItem[],
   discountType: DiscountType,
   discount: string,
+  serviceMode: ExpenseMode,
   servicePercent: string,
+  vatMode: ExpenseMode,
   vatPercent: string,
+  deliveryMode: ExpenseMode,
   delivery: string,
   accountName: string,
   promptpayNumber: string,
@@ -1077,6 +1437,14 @@ function buildValidation(
       if (errors.name) messages.push(errors.name);
     }
   });
+  sharedItems.forEach((item, index) => {
+    if (!Number.isFinite(item.price) || item.price < 0) {
+      messages.push(`${item.name.trim() || `รายการแชร์ ${index + 1}`} ราคาต้องไม่ติดลบ`);
+    }
+    if (item.participantIds.length === 0) {
+      messages.push(`${item.name.trim() || `รายการแชร์ ${index + 1}`} ต้องเลือกผู้สั่งอย่างน้อย 1 ราย`);
+    }
+  });
 
   if (people.length === 0) messages.push("เพิ่มผู้สั่งอย่างน้อย 1 ราย");
   const discountValue = parseDecimal(discount);
@@ -1091,15 +1459,15 @@ function buildValidation(
     messages.push(expenseErrors.discount);
   }
   if (isNegativeNumber(servicePercent)) {
-    expenseErrors.servicePercent = "Service Charge % ต้องไม่ติดลบ";
+    expenseErrors.servicePercent = serviceMode === "percent" ? "Service Charge % ต้องไม่ติดลบ" : "Service Charge ต้องไม่ติดลบ";
     messages.push(expenseErrors.servicePercent);
   }
   if (isNegativeNumber(vatPercent)) {
-    expenseErrors.vatPercent = "VAT % ต้องไม่ติดลบ";
+    expenseErrors.vatPercent = vatMode === "percent" ? "VAT % ต้องไม่ติดลบ" : "VAT ต้องไม่ติดลบ";
     messages.push(expenseErrors.vatPercent);
   }
   if (isNegativeNumber(delivery)) {
-    expenseErrors.delivery = "ค่าส่งต้องไม่ติดลบ";
+    expenseErrors.delivery = deliveryMode === "percent" ? "ค่าส่ง % ต้องไม่ติดลบ" : "ค่าส่งต้องไม่ติดลบ";
     messages.push(expenseErrors.delivery);
   }
 
@@ -1123,6 +1491,7 @@ function buildValidation(
     hasCalculationError:
       people.length === 0 ||
       Object.keys(personErrors).length > 0 ||
+      sharedItems.some((item) => !Number.isFinite(item.price) || item.price < 0 || item.participantIds.length === 0) ||
       Boolean(
         expenseErrors.discount ||
           expenseErrors.servicePercent ||
@@ -1137,7 +1506,7 @@ function readSavedState(): SavedState | null {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<SavedState>;
-    if (!Array.isArray(parsed.people) || !isSplitMode(parsed.splitMode)) return null;
+    if (!Array.isArray(parsed.people)) return null;
     const accountProfiles = Array.isArray(parsed.accountProfiles)
       ? parsed.accountProfiles
           .filter(
@@ -1156,17 +1525,35 @@ function readSavedState(): SavedState | null {
           }))
       : [];
 
-    return {
-      people: parsed.people
+    const people = parsed.people
         .filter(isRecord)
         .filter((person) => typeof person.id === "string")
-        .map(normalizeSavedPerson),
+        .map(normalizeSavedPerson);
+    const personIds = new Set(people.map((person) => person.id));
+
+    return {
+      people,
+      sharedItems: Array.isArray(parsed.sharedItems)
+        ? parsed.sharedItems.filter(isRecord).map((item, index) => ({
+            id: typeof item.id === "string" ? item.id : createId(),
+            name: typeof item.name === "string" ? item.name : `รายการแชร์ ${index + 1}`,
+            price: toFiniteNumber(item.price, 0),
+            participantIds: Array.isArray(item.participantIds)
+              ? item.participantIds.filter((id): id is string => typeof id === "string" && personIds.has(id))
+              : []
+          }))
+        : [],
       discount: typeof parsed.discount === "string" ? parsed.discount : "0",
       discountType: isDiscountType(parsed.discountType) ? parsed.discountType : "amount",
+      discountSplitMode: isDiscountSplitMode(parsed.discountSplitMode) ? parsed.discountSplitMode : "proportional",
+      serviceMode: isExpenseMode(parsed.serviceMode) ? parsed.serviceMode : "percent",
       servicePercent: typeof parsed.servicePercent === "string" ? parsed.servicePercent : "0",
+      vatMode: isExpenseMode(parsed.vatMode) ? parsed.vatMode : "percent",
       vatPercent: typeof parsed.vatPercent === "string" ? parsed.vatPercent : "0",
+      deliveryMode: isExpenseMode(parsed.deliveryMode) ? parsed.deliveryMode : "amount",
       delivery: typeof parsed.delivery === "string" ? parsed.delivery : "0",
-      splitMode: parsed.splitMode,
+      splitMode: normalizeSplitMode(parsed.splitMode),
+      roundingMode: isRoundingMode(parsed.roundingMode) ? parsed.roundingMode : "none",
       accountName: typeof parsed.accountName === "string" ? parsed.accountName : "",
       promptpayNumber:
         typeof parsed.promptpayNumber === "string"
@@ -1176,7 +1563,17 @@ function readSavedState(): SavedState | null {
             : "",
       accountProfiles,
       activeProfileId: typeof parsed.activeProfileId === "string" ? parsed.activeProfileId : "",
-      billName: typeof parsed.billName === "string" ? parsed.billName : ""
+      billName: typeof parsed.billName === "string" ? parsed.billName : "",
+      paymentStatuses: isRecord(parsed.paymentStatuses)
+        ? Object.fromEntries(
+            Object.entries(parsed.paymentStatuses).filter((entry): entry is [string, PaymentStatus] =>
+              isPaymentStatus(entry[1])
+            )
+          )
+        : {},
+      history: Array.isArray(parsed.history)
+        ? parsed.history.filter(isRecord).map(normalizeHistoryItem).filter((item): item is BillHistoryItem => item !== null)
+        : []
     };
   } catch {
     return null;
@@ -1186,10 +1583,11 @@ function readSavedState(): SavedState | null {
 function normalizeSavedPerson(person: Record<string, unknown>): Person {
   const migratedItems =
     Array.isArray(person.items)
-      ? person.items.filter(isRecord).map((item, index) => ({
-          id: typeof item.id === "string" ? item.id : createId(),
-          name: typeof item.name === "string" ? item.name : `รายการที่ ${index + 1}`,
-          price: toFiniteNumber(item.price, 0)
+        ? person.items.filter(isRecord).map((item, index) => ({
+            id: typeof item.id === "string" ? item.id : createId(),
+            name: typeof item.name === "string" ? item.name : `รายการที่ ${index + 1}`,
+          price: toFiniteNumber(item.price, 0),
+          shared: Boolean(item.shared)
         }))
       : typeof person.amount === "string"
         ? [createFoodItem("ยอดอาหารเดิม", parseMoneyToCents(person.amount) / 100)]
@@ -1198,6 +1596,7 @@ function normalizeSavedPerson(person: Record<string, unknown>): Person {
   return {
     id: String(person.id),
     name: typeof person.name === "string" ? person.name : "",
+    weight: toFiniteNumber(person.weight, 1),
     items: migratedItems
   };
 }
@@ -1207,11 +1606,67 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isSplitMode(value: unknown): value is SplitMode {
-  return value === "proportional-discount" || value === "equal-discount" || value === "equal-total";
+  return value === "fair" || value === "equal" || value === "weighted" || value === "shared-only";
+}
+
+function normalizeSplitMode(value: unknown): SplitMode {
+  if (isSplitMode(value)) return value;
+  if (value === "equal-total") return "equal";
+  return "fair";
 }
 
 function isDiscountType(value: unknown): value is DiscountType {
   return value === "amount" || value === "percent";
+}
+
+function isExpenseMode(value: unknown): value is ExpenseMode {
+  return value === "amount" || value === "percent";
+}
+
+function isDiscountSplitMode(value: unknown): value is DiscountSplitMode {
+  return value === "proportional" || value === "equal";
+}
+
+function isRoundingMode(value: unknown): value is RoundingMode {
+  return value === "none" || value === "nearest-1" || value === "nearest-5" || value === "nearest-10";
+}
+
+function isPaymentStatus(value: unknown): value is PaymentStatus {
+  return value === "pending" || value === "review" || value === "paid";
+}
+
+function normalizeHistoryItem(item: Record<string, unknown>): BillHistoryItem | null {
+  if (!Array.isArray(item.people)) return null;
+  const people = item.people.filter(isRecord).map(normalizeSavedPerson);
+  const personIds = new Set(people.map((person) => person.id));
+  return {
+    id: typeof item.id === "string" ? item.id : createId(),
+    billName: typeof item.billName === "string" ? item.billName : "FairMeal bill",
+    date: typeof item.date === "string" ? item.date : new Date().toISOString(),
+    people,
+    sharedItems: Array.isArray(item.sharedItems)
+      ? item.sharedItems.filter(isRecord).map((sharedItem, index) => ({
+          id: typeof sharedItem.id === "string" ? sharedItem.id : createId(),
+          name: typeof sharedItem.name === "string" ? sharedItem.name : `รายการแชร์ ${index + 1}`,
+          price: toFiniteNumber(sharedItem.price, 0),
+          participantIds: Array.isArray(sharedItem.participantIds)
+            ? sharedItem.participantIds.filter((id): id is string => typeof id === "string" && personIds.has(id))
+            : []
+        }))
+      : [],
+    discountType: isDiscountType(item.discountType) ? item.discountType : "amount",
+    discountSplitMode: isDiscountSplitMode(item.discountSplitMode) ? item.discountSplitMode : "proportional",
+    discount: typeof item.discount === "string" ? item.discount : "0",
+    serviceMode: isExpenseMode(item.serviceMode) ? item.serviceMode : "percent",
+    servicePercent: typeof item.servicePercent === "string" ? item.servicePercent : "0",
+    vatMode: isExpenseMode(item.vatMode) ? item.vatMode : "percent",
+    vatPercent: typeof item.vatPercent === "string" ? item.vatPercent : "0",
+    deliveryMode: isExpenseMode(item.deliveryMode) ? item.deliveryMode : "amount",
+    delivery: typeof item.delivery === "string" ? item.delivery : "0",
+    splitMode: normalizeSplitMode(item.splitMode),
+    roundingMode: isRoundingMode(item.roundingMode) ? item.roundingMode : "none",
+    netTotalCents: toFiniteNumber(item.netTotalCents, 0)
+  };
 }
 
 function createId() {
@@ -1223,7 +1678,8 @@ function createFoodItem(name = "", price = 0): FoodItem {
   return {
     id: createId(),
     name,
-    price
+    price,
+    shared: false
   };
 }
 
@@ -1232,9 +1688,9 @@ function toFiniteNumber(value: unknown, fallback: number) {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
-function getSharePercent(person: Person, originalTotalCents: number) {
+function getSharePercent(foodCents: number, originalTotalCents: number) {
   if (originalTotalCents <= 0) return 0;
-  return (getPersonFoodCents(person) / originalTotalCents) * 100;
+  return (foodCents / originalTotalCents) * 100;
 }
 
 async function generatePromptPayQrWithAmount(promptpayNumber: string, totalCents: number) {

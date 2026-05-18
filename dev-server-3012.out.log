@@ -12,3 +12,4 @@
  ○ Compiling / ...
  ✓ Compiled / in 1823ms (1600 modules)
  GET / 200 in 2596ms
+ GET / 200 in 210ms

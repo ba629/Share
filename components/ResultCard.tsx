@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  CheckCircle2,
   ChevronDown,
   Copy,
   Download,
@@ -13,20 +12,32 @@ import {
   type LucideIcon
 } from "lucide-react";
 import { useState } from "react";
-import type { PersonResult } from "@/lib/fairmeal";
+import type { PaymentStatus, PersonResult } from "@/lib/fairmeal";
 import { formatMoney, maskPromptPayNumber } from "@/lib/fairmeal";
 import { PromptPayQR } from "@/components/PromptPayQR";
 import { cn } from "@/lib/utils";
+
+const paymentStatusMeta: Record<PaymentStatus, { className: string }> = {
+  pending: {
+    className: "bg-zinc-100 text-zinc-700 dark:bg-zinc-950 dark:text-zinc-300"
+  },
+  review: {
+    className: "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200"
+  },
+  paid: {
+    className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-200"
+  }
+};
 
 type ResultCardProps = {
   result: PersonResult;
   qrCode?: string;
   accountName: string;
   promptpayNumber: string;
-  isPaid: boolean;
+  paymentStatus: PaymentStatus;
   shareCardId: string;
   isExporting: boolean;
-  onTogglePaid: (id: string) => void;
+  onStatusChange: (id: string, status: PaymentStatus) => void;
   onCopy: (amountText: string) => void;
   onShareLine: (result: PersonResult) => void;
   onShareCard: (result: PersonResult) => void;
@@ -38,10 +49,10 @@ export function ResultCard({
   qrCode,
   accountName,
   promptpayNumber,
-  isPaid,
+  paymentStatus,
   shareCardId,
   isExporting,
-  onTogglePaid,
+  onStatusChange,
   onCopy,
   onShareLine,
   onShareCard,
@@ -52,6 +63,7 @@ export function ResultCard({
   const amountText = formatMoney(result.totalCents);
   const displayAccountName = accountName.trim() || "บัญชีผู้รับเงิน";
   const maskedPromptPay = maskPromptPayNumber(promptpayNumber) || "ยังไม่ได้กรอก";
+  const statusMeta = paymentStatusMeta[paymentStatus];
 
   return (
     <motion.article
@@ -62,7 +74,7 @@ export function ResultCard({
       transition={{ duration: 0.22 }}
       className={cn(
         "group relative rounded-[1.75rem] border bg-white p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift dark:bg-zinc-900/88",
-        isPaid
+        paymentStatus === "paid"
           ? "border-emerald-200 ring-1 ring-emerald-500/20 dark:border-emerald-400/30"
           : "border-zinc-200 dark:border-white/10"
       )}
@@ -72,7 +84,7 @@ export function ResultCard({
           <div
             className={cn(
               "grid h-12 w-12 shrink-0 place-items-center rounded-full text-base font-black text-white shadow-lg",
-              isPaid ? "bg-emerald-600" : "bg-zinc-950 dark:bg-white dark:text-zinc-950"
+              paymentStatus === "paid" ? "bg-emerald-600" : "bg-zinc-950 dark:bg-white dark:text-zinc-950"
             )}
           >
             {getInitial(result.name)}
@@ -81,21 +93,19 @@ export function ResultCard({
             <h3 className="truncate text-lg font-black text-zinc-950 dark:text-white">
               {result.name}
             </h3>
-            <button
-              type="button"
-              onClick={() => onTogglePaid(result.id)}
+            <select
+              value={paymentStatus}
+              onChange={(event) => onStatusChange(result.id, event.target.value as PaymentStatus)}
               className={cn(
-                "mt-1 inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-black transition focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950",
-                isPaid
-                  ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-400/15 dark:text-emerald-200"
-                  : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-950 dark:text-zinc-300"
+                "mt-1 h-9 rounded-full border-0 px-3 text-xs font-black outline-none transition focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950",
+                statusMeta.className
               )}
-              aria-pressed={isPaid}
-              aria-label={isPaid ? `ทำเครื่องหมาย ${result.name} ยังไม่จ่าย` : `ทำเครื่องหมาย ${result.name} จ่ายแล้ว`}
+              aria-label={`สถานะการจ่ายของ ${result.name}`}
             >
-              {isPaid && <CheckCircle2 className="h-4 w-4" />}
-              {isPaid ? "จ่ายแล้ว" : "ยังไม่จ่าย"}
-            </button>
+              <option value="pending">⏳ รอโอน</option>
+              <option value="review">⚠️ รอตรวจสอบ</option>
+              <option value="paid">✅ โอนแล้ว</option>
+            </select>
           </div>
         </div>
 
@@ -203,11 +213,20 @@ export function ResultCard({
                   ))
                 )}
                 <div className="mt-1 flex items-center justify-between gap-3 border-t border-zinc-200 pt-2 dark:border-white/10">
-                  <span className="font-black text-zinc-700 dark:text-zinc-200">รวมอาหาร</span>
+                  <span className="font-black text-zinc-700 dark:text-zinc-200">ฐานอาหาร</span>
                   <span className="font-black text-zinc-950 dark:text-white">
                     {formatMoney(result.foodCents)}
                   </span>
                 </div>
+                <DetailLine label="รายการส่วนตัว" value={result.personalFoodCents} />
+                <DetailLine label="รายการแชร์" value={result.sharedFoodCents} />
+                <DetailLine label="ส่วนลด" value={-result.discountCents} />
+                <DetailLine label="Service" value={result.serviceCents} />
+                <DetailLine label="VAT" value={result.vatCents} />
+                <DetailLine label="ค่าส่ง" value={result.deliveryFeeCents} />
+                {result.roundingAdjustmentCents !== 0 && (
+                  <DetailLine label="ปัดเศษ" value={result.roundingAdjustmentCents} />
+                )}
               </div>
             </motion.div>
           )}
@@ -285,6 +304,18 @@ function ShareCardPreview({
         </div>
       </div>
 
+      <div className="mt-5 grid gap-2 rounded-[1.5rem] bg-zinc-50 p-4 text-sm">
+        <ShareDetail label="รายการส่วนตัว" value={result.personalFoodCents} />
+        <ShareDetail label="รายการแชร์" value={result.sharedFoodCents} />
+        <ShareDetail label="ส่วนลด" value={-result.discountCents} />
+        <ShareDetail label="Service" value={result.serviceCents} />
+        <ShareDetail label="VAT" value={result.vatCents} />
+        <ShareDetail label="ค่าส่ง" value={result.deliveryFeeCents} />
+        {result.roundingAdjustmentCents !== 0 && (
+          <ShareDetail label="ปัดเศษ" value={result.roundingAdjustmentCents} />
+        )}
+      </div>
+
       <div className="mt-5 grid place-items-center rounded-[1.5rem] border border-zinc-100 bg-zinc-50 p-4">
         {qrCode ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -304,6 +335,24 @@ function ShareCardPreview({
         <p className="truncate text-base font-black">{accountName}</p>
         <p className="mt-0.5 text-sm font-bold text-zinc-500">PromptPay: {maskedPromptPay}</p>
       </div>
+    </div>
+  );
+}
+
+function DetailLine({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-zinc-500 dark:text-zinc-400">{label}</span>
+      <span className="font-black text-zinc-900 dark:text-zinc-100">{formatMoney(value)}</span>
+    </div>
+  );
+}
+
+function ShareDetail({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="font-bold text-zinc-500">{label}</span>
+      <span className="font-black text-zinc-950">{formatMoney(value)}</span>
     </div>
   );
 }

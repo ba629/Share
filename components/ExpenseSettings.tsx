@@ -3,14 +3,18 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Settings2, Truck } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import type { DiscountType } from "@/lib/fairmeal";
+import type { DiscountSplitMode, DiscountType, ExpenseMode } from "@/lib/fairmeal";
 import { cn } from "@/lib/utils";
 
 type ExpenseSettingsProps = {
   discountType: DiscountType;
+  discountSplitMode: DiscountSplitMode;
   discount: string;
+  serviceMode: ExpenseMode;
   servicePercent: string;
+  vatMode: ExpenseMode;
   vatPercent: string;
+  deliveryMode: ExpenseMode;
   delivery: string;
   errors: {
     discount?: string;
@@ -19,9 +23,13 @@ type ExpenseSettingsProps = {
     delivery?: string;  
   };
   onDiscountTypeChange: (value: DiscountType) => void;
+  onDiscountSplitModeChange: (value: DiscountSplitMode) => void;
   onDiscountChange: (value: string) => void;
+  onServiceModeChange: (value: ExpenseMode) => void;
   onServicePercentChange: (value: string) => void;
+  onVatModeChange: (value: ExpenseMode) => void;
   onVatPercentChange: (value: string) => void;
+  onDeliveryModeChange: (value: ExpenseMode) => void;
   onDeliveryChange: (value: string) => void;
   onDiscountBlur: () => void;
   onMoneyBlur: (field: "delivery") => void;
@@ -30,15 +38,23 @@ type ExpenseSettingsProps = {
 
 export function ExpenseSettings({
   discountType,
+  discountSplitMode,
   discount,
+  serviceMode,
   servicePercent,
+  vatMode,
   vatPercent,
+  deliveryMode,
   delivery,
   errors,
   onDiscountTypeChange,
+  onDiscountSplitModeChange,
   onDiscountChange,
+  onServiceModeChange,
   onServicePercentChange,
+  onVatModeChange,
   onVatPercentChange,
+  onDeliveryModeChange,
   onDeliveryChange,
   onDiscountBlur,
   onMoneyBlur,
@@ -100,6 +116,26 @@ export function ExpenseSettings({
                     %
                   </DiscountTypeButton>
                 </div>
+                <div
+                  role="radiogroup"
+                  aria-label="วิธีกระจายส่วนลด"
+                  className="grid grid-cols-2 gap-1 rounded-2xl bg-zinc-100 p-1 dark:bg-zinc-950"
+                >
+                  <DiscountSplitButton
+                    value="proportional"
+                    selected={discountSplitMode === "proportional"}
+                    onClick={onDiscountSplitModeChange}
+                  >
+                    ตามสัดส่วน
+                  </DiscountSplitButton>
+                  <DiscountSplitButton
+                    value="equal"
+                    selected={discountSplitMode === "equal"}
+                    onClick={onDiscountSplitModeChange}
+                  >
+                    ลดเท่ากัน
+                  </DiscountSplitButton>
+                </div>
                 <SmartField
                   label="ส่วนลด"
                   value={discount}
@@ -109,30 +145,33 @@ export function ExpenseSettings({
                   suffix={discountType === "amount" ? "฿" : "%"}
                 />
               </div>
-              <SmartField
+              <ExpenseModeField
                 icon={Truck}
                 label="ค่าส่ง / ค่าบริการเพิ่มเติม"
+                mode={deliveryMode}
                 value={delivery}
+                onModeChange={onDeliveryModeChange}
                 onChange={onDeliveryChange}
                 onBlur={() => onMoneyBlur("delivery")}
                 error={errors.delivery}
-                suffix="฿"
               />
-              <SmartField
+              <ExpenseModeField
                 label="Service Charge"
+                mode={serviceMode}
                 value={servicePercent}
+                onModeChange={onServiceModeChange}
                 onChange={onServicePercentChange}
                 onBlur={() => onPercentBlur("servicePercent")}
                 error={errors.servicePercent}
-                suffix="%"
               />
-              <SmartField
+              <ExpenseModeField
                 label="VAT"
+                mode={vatMode}
                 value={vatPercent}
+                onModeChange={onVatModeChange}
                 onChange={onVatPercentChange}
                 onBlur={() => onPercentBlur("vatPercent")}
                 error={errors.vatPercent}
-                suffix="%"
               />
             </div>
           </motion.div>
@@ -151,6 +190,110 @@ function DiscountTypeButton({
   value: DiscountType;
   selected: boolean;
   onClick: (value: DiscountType) => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={() => onClick(value)}
+      className={cn(
+        "h-10 rounded-xl text-sm font-black transition focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950",
+        selected
+          ? "bg-white text-emerald-700 shadow-sm dark:bg-emerald-600 dark:text-white"
+          : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function DiscountSplitButton({
+  value,
+  selected,
+  onClick,
+  children
+}: {
+  value: DiscountSplitMode;
+  selected: boolean;
+  onClick: (value: DiscountSplitMode) => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={() => onClick(value)}
+      className={cn(
+        "h-10 rounded-xl text-sm font-black transition focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950",
+        selected
+          ? "bg-white text-emerald-700 shadow-sm dark:bg-emerald-600 dark:text-white"
+          : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function ExpenseModeField({
+  icon,
+  label,
+  mode,
+  value,
+  error,
+  onModeChange,
+  onChange,
+  onBlur
+}: {
+  icon?: typeof Truck;
+  label: string;
+  mode: ExpenseMode;
+  value: string;
+  error?: string;
+  onModeChange: (value: ExpenseMode) => void;
+  onChange: (value: string) => void;
+  onBlur: () => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <div
+        role="radiogroup"
+        aria-label={`${label} mode`}
+        className="grid grid-cols-2 gap-1 rounded-2xl bg-zinc-100 p-1 dark:bg-zinc-950"
+      >
+        <ExpenseModeButton value="amount" selected={mode === "amount"} onClick={onModeChange}>
+          บาท
+        </ExpenseModeButton>
+        <ExpenseModeButton value="percent" selected={mode === "percent"} onClick={onModeChange}>
+          %
+        </ExpenseModeButton>
+      </div>
+      <SmartField
+        icon={icon}
+        label={label}
+        value={value}
+        onChange={onChange}
+        onBlur={onBlur}
+        error={error}
+        suffix={mode === "amount" ? "฿" : "%"}
+      />
+    </div>
+  );
+}
+
+function ExpenseModeButton({
+  value,
+  selected,
+  onClick,
+  children
+}: {
+  value: ExpenseMode;
+  selected: boolean;
+  onClick: (value: ExpenseMode) => void;
   children: ReactNode;
 }) {
   return (
