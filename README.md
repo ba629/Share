@@ -1,0 +1,100 @@
+# FairMeal Splitter
+
+เว็บแอปหน้าเดียวสำหรับหารค่าอาหารแบบแฟร์ พร้อมสร้าง QR PromptPay แยกตามยอดที่แต่ละคนต้องจ่าย ใช้ Next.js, TypeScript และ Tailwind CSS พร้อม deploy บน Vercel
+
+## Features
+
+- Modern mobile-first fintech UI พร้อม sticky summary bar, dark mode และ autosave ด้วย localStorage
+- เพิ่ม/ลบรายชื่อคนกินอาหารได้ไม่จำกัด
+- People cards พร้อม avatar, badge สัดส่วนการกิน และ validation แบบ realtime
+- กรอกยอดอาหารต่อคน, ส่วนลดแบบบาทหรือเปอร์เซ็นต์, Service Charge %, VAT %, และค่าส่ง / ค่าบริการเพิ่มเติม
+- เลือกวิธีหารได้ 3 แบบ:
+  - หารส่วนลดตามสัดส่วนยอดอาหาร
+  - หารส่วนลดเท่ากันทุกคน
+  - หารยอดทั้งหมดเท่ากัน
+- คำนวณด้วยหน่วยสตางค์และปรับ rounding difference ให้ยอดรวมตรงกับยอดสุทธิ
+- Summary แสดงทั้งส่วนลดที่กรอกและมูลค่าส่วนลดจริงเป็นบาท
+- Expense settings แบบพับ/ขยายได้ และ split method แบบ segmented control
+- คำนวณได้แม้ยังไม่กรอก PromptPay
+- Account Profile สำหรับ PromptPay รองรับหลายบัญชี พร้อมบันทึก/restore จาก localStorage
+- สร้าง QR PromptPay แยกต่อคนเมื่อกรอกชื่อบัญชีและเบอร์หรือเลขบัตรประชาชนผู้รับเงิน
+- Payment cards แสดงชื่อบัญชี, PromptPay แบบ masked, ชื่อคน, ยอดที่ต้องจ่าย, QR, ปุ่ม Copy, Share LINE และ Save QR
+- Quick actions: ล้างทั้งหมด, โหลดตัวอย่าง, แชร์สรุป
+- Motion animations และ confetti หลังสร้าง QR สำเร็จ
+
+## Run Local
+
+```bash
+npm install
+npm run dev
+```
+
+เปิดเบราว์เซอร์ที่ `http://localhost:3000`
+
+## Google Document AI Setup
+
+1. In Google Cloud Console, create or select a project.
+2. Enable `Document AI API`.
+3. Go to Document AI > Processors > Create Processor.
+4. Choose `Expense Parser`.
+5. Copy the processor details:
+   - Project ID
+   - Location, for example `us`, `eu`, or `asia-southeast1`
+   - Processor ID
+6. Create a service account and grant it a Document AI role such as `Document AI API User`.
+7. Create a JSON key for that service account.
+8. Create `.env.local` in the project root:
+
+```bash
+GOOGLE_PROJECT_ID=your_project_id
+GOOGLE_LOCATION=your_processor_location
+GOOGLE_PROCESSOR_ID=your_processor_id
+GOOGLE_CLIENT_EMAIL=your_service_account_email
+GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+```
+
+Restart the dev server after changing `.env.local`.
+
+For Vercel, add the same variables in Project Settings > Environment Variables. Keep `GOOGLE_PRIVATE_KEY` quoted and preserve `\n` newlines.
+
+## OCR Usage
+
+1. Click `สแกนบิล`.
+2. Upload or take one or more receipt files. Supported types: PDF, JPEG, PNG, WebP.
+3. Each file must be 10MB or smaller.
+4. The app sends the file only to `POST /api/document-ai`; files are not stored permanently.
+5. Review the OCR result before importing. You can edit item names, quantity, price, discount, service charge, VAT, and grand total.
+6. If confidence is below `0.8`, the app warns that the scan may be inaccurate.
+7. Click `นำเข้ารายการ` only after reviewing the result.
+
+## Production Build
+
+```bash
+npm run typecheck
+npm run build
+```
+
+## Deploy บน Vercel
+
+1. Push โปรเจกต์นี้ขึ้น GitHub, GitLab หรือ Bitbucket
+2. เข้า `https://vercel.com` แล้วกด `Add New...` > `Project`
+3. เลือก repository ของ `FairMeal Splitter`
+4. ตั้งค่า Framework Preset เป็น `Next.js`
+5. ใช้ค่า default:
+   - Install Command: `npm install`
+   - Build Command: `npm run build`
+   - Output Directory: ปล่อยว่างตามค่า Next.js
+6. กด `Deploy`
+7. หลัง deploy เสร็จ Vercel จะให้ production URL สำหรับใช้งานทันที
+
+## Calculation Rules
+
+- `originalTotal` คือผลรวมยอดอาหารทุกคน
+- ส่วนลดถูกจำกัดไม่ให้เกิน `originalTotal`
+- ถ้าเลือกหารส่วนลดตามสัดส่วน: `personDiscount = personAmount / originalTotal * discount`
+- ถ้าเลือกหารส่วนลดเท่ากัน: `personDiscount = discount / จำนวนคน`
+- Service Charge และ VAT คำนวณจากยอดหลังหักส่วนลด แล้วกระจายตามสัดส่วนยอดหลังลด
+- ค่าส่ง / ค่าบริการเพิ่มเติมหารเท่ากันทุกคน
+- หลังปัดเศษเป็น 2 ตำแหน่ง ระบบจะบวก/ลบส่วนต่างให้คนสุดท้าย เพื่อให้ยอดรวมของทุกคนตรงกับยอดสุทธิ
+
+ค่าเริ่มต้นในหน้าเว็บคือ `นาย A = 70`, `นาย B = 50`, `ส่วนลด = 20` ซึ่งได้ผลลัพธ์ประมาณ `นาย A = 58.33` และ `นาย B = 41.67`

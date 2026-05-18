@@ -1,0 +1,30 @@
+
+<--- Last few GCs --->
+
+[21548:000001CD535FB000]      601 ms: Mark-Compact 21.6 (36.6) -> 19.7 (37.6) MB, pooled: 0 MB, 2.90 / 0.00 ms  (+ 0.4 ms in 8 steps since start of marking, biggest step 0.2 ms, walltime since start of marking 23 ms) (average mu = 0.995, current mu = 0.99[21548:000001CD535FB000]     8730 ms: Mark-Compact (reduce) 23.7 (37.8) -> 20.5 (23.1) MB, pooled: 0 MB, 9.00 / 0.01 ms  (+ 9.0 ms in 22 steps since start of marking, biggest step 7.9 ms, walltime since start of marking 21 ms) (average mu = 0.998, current
+FATAL ERROR: Committing semi space failed. Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 00007FF72C3197FF 
+ 2: 00007FF72CF5DA77 
+ 3: 00007FF72CD5E327 
+ 4: 00007FF72CCF6D4B 
+ 5: 00007FF72CD1F0BA 
+ 6: 00007FF72CD60706 
+ 7: 00007FF72CD5FD56 
+ 8: 00007FF72CD70CE2 
+ 9: 00007FF72CD7080B 
+10: 00007FF72E1D89AD 
+11: 00007FF72CD5BDF0 
+12: 00007FF72CD54F54 
+13: 00007FF72C26B72A 
+14: 00007FF72C269F10 
+15: 00007FF72CFC545B 
+16: 00007FF72CFC4FCF 
+17: 00007FF72C427A2F 
+18: 00007FF72C2A6D52 
+19: 00007FF72C373A0C 
+20: 00007FF72D38C302 
+21: 00007FF72E1E20B4 
+22: 00007FFEACD0259D BaseThreadInitThunk+29
+23: 00007FFEAD86AF78 RtlUserThreadStart+40

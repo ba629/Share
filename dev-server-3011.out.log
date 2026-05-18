@@ -1,0 +1,15 @@
+
+> fairmeal-splitter@1.0.0 dev
+> next dev -p 3011
+
+   ▲ Next.js 15.5.18
+   - Local:        http://localhost:3011
+   - Network:      http://10.20.7.20:3011
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 3s
+ ○ Compiling / ...
+ ✓ Compiled / in 7.6s (1614 modules)
+ GET / 200 in 8495ms
+ GET / 200 in 130ms
