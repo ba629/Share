@@ -30,6 +30,7 @@ import {
   centsToPromptPayAmount,
   formatMoney,
   formatMoneyInput,
+  formatParticipantFallback,
   formatPercentInput,
   getPersonFoodCents,
   isNegativeNumber,
@@ -227,7 +228,7 @@ export default function Home() {
   const addPerson = useCallback(() => {
     setPeople((current) => [
       ...current,
-      { id: createId(), name: `คนที่ ${current.length + 1}`, items: [createFoodItem()] }
+      { id: createId(), name: "", items: [createFoodItem()] }
     ]);
     setQrCodes({});
   }, []);
@@ -562,7 +563,7 @@ export default function Home() {
 
     if (unassignedItems.length > 0) {
       const unassignedIndex = importedPeople.findIndex(
-        (person) => person.name.trim() === "ยังไม่ระบุคน"
+        (person) => person.name.trim().startsWith("ยังไม่ระบุ")
       );
       if (unassignedIndex >= 0) {
         importedPeople[unassignedIndex] = {
@@ -572,7 +573,7 @@ export default function Home() {
       } else {
         importedPeople.push({
           id: createId(),
-          name: "ยังไม่ระบุคน",
+          name: "ยังไม่ระบุผู้สั่ง",
           items: unassignedItems
         });
       }
@@ -634,7 +635,7 @@ export default function Home() {
                 FairMeal Splitter
               </h1>
               <p className="mt-3 text-base font-semibold leading-7 text-zinc-600 dark:text-zinc-300">
-                หารค่าอาหารแบบแฟร์ สรุปยอดชัด พร้อม QR PromptPay ต่อคนในหน้าเดียว
+                หารค่าอาหารแบบแฟร์ สรุปยอดชัด พร้อม QR PromptPay ต่อผู้สั่งในหน้าเดียว
               </p>
             </div>
             <div className="grid grid-cols-3 gap-2 sm:min-w-[24rem]">
@@ -653,10 +654,10 @@ export default function Home() {
               <div className="mb-5 flex items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-300">
-                    Meal members
+                    รายการผู้สั่ง
                   </p>
                   <h2 className="text-2xl font-black text-zinc-950 dark:text-white">
-                    ใครกินอะไรบ้าง 🍽️
+                    ผู้สั่งอาหาร 🍽️
                   </h2>
                 </div>
                 <button
@@ -665,7 +666,7 @@ export default function Home() {
                   className="hidden h-12 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 font-black text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950 sm:flex"
                 >
                   <Plus className="h-5 w-5" />
-                  เพิ่มคน
+                  + เพิ่มผู้สั่ง
                 </button>
               </div>
 
@@ -831,12 +832,12 @@ export default function Home() {
 
       <button
         type="button"
-        aria-label="เพิ่มคน"
+        aria-label="เพิ่มผู้สั่ง"
         onClick={addPerson}
         className="fixed bottom-5 right-5 z-40 flex h-16 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 font-black text-white shadow-lift shadow-emerald-700/20 transition hover:-translate-y-1 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950 sm:hidden"
       >
         <Plus className="h-6 w-6" />
-        เพิ่มคน
+        + เพิ่มผู้สั่ง
       </button>
     </main>
   );
@@ -1061,14 +1062,13 @@ function buildValidation(
   people.forEach((person, index) => {
     const errors: { name?: string; items?: Record<string, string> } = {};
     const itemErrors: Record<string, string> = {};
-    if (person.name.trim() === "") errors.name = `ชื่อคนที่ ${index + 1} ต้องไม่ว่าง`;
     person.items.forEach((item, itemIndex) => {
       if (!Number.isFinite(item.price)) {
         itemErrors[item.id] = "ราคาต้องเป็นตัวเลข";
-        messages.push(`${person.name || `คนที่ ${index + 1}`} รายการที่ ${itemIndex + 1} ต้องเป็นตัวเลข`);
+        messages.push(`${person.name.trim() || formatParticipantFallback(index)} รายการที่ ${itemIndex + 1} ต้องเป็นตัวเลข`);
       } else if (item.price < 0) {
         itemErrors[item.id] = "ราคาต้องไม่ติดลบ";
-        messages.push(`${person.name || `คนที่ ${index + 1}`} รายการที่ ${itemIndex + 1} ราคาต้องไม่ติดลบ`);
+        messages.push(`${person.name.trim() || formatParticipantFallback(index)} รายการที่ ${itemIndex + 1} ราคาต้องไม่ติดลบ`);
       }
     });
     if (Object.keys(itemErrors).length > 0) errors.items = itemErrors;
@@ -1078,7 +1078,7 @@ function buildValidation(
     }
   });
 
-  if (people.length === 0) messages.push("ต้องมีรายชื่ออย่างน้อย 1 คน");
+  if (people.length === 0) messages.push("เพิ่มผู้สั่งอย่างน้อย 1 ราย");
   const discountValue = parseDecimal(discount);
   if (isNegativeNumber(discount)) {
     expenseErrors.discount = "ส่วนลดต้องไม่ติดลบ";

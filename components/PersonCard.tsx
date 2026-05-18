@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus, Trash2, Utensils } from "lucide-react";
 import type { FoodItem, Person } from "@/lib/fairmeal";
-import { formatMoney } from "@/lib/fairmeal";
+import { formatMoney, formatParticipantFallback } from "@/lib/fairmeal";
 import { cn } from "@/lib/utils";
 
 type PersonCardProps = {
@@ -45,7 +45,7 @@ export function PersonCard({
   onRemove
 }: PersonCardProps) {
   const [from, to] = avatarColors[getHash(person.name || String(index)) % avatarColors.length];
-  const displayName = person.name.trim() || `คนที่ ${index + 1}`;
+  const displayName = person.name.trim() || formatParticipantFallback(index);
 
   return (
     <motion.article
@@ -67,7 +67,9 @@ export function PersonCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400">คนที่ {index + 1}</p>
+              <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400">
+                {formatParticipantFallback(index)}
+              </p>
               <h3 className="truncate text-base font-black text-zinc-950 dark:text-white">{displayName}</h3>
             </div>
             <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">
@@ -87,7 +89,7 @@ export function PersonCard({
       </div>
 
       <label className="mt-4 block space-y-1.5">
-        <span className="text-sm font-bold text-zinc-700 dark:text-zinc-200">ชื่อ</span>
+        <span className="text-sm font-bold text-zinc-700 dark:text-zinc-200">ชื่อผู้สั่ง</span>
         <input
           value={person.name}
           onChange={(event) => onNameChange(person.id, event.target.value)}
@@ -95,7 +97,7 @@ export function PersonCard({
             "h-14 w-full rounded-2xl border bg-zinc-50 px-4 text-base font-semibold text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/12 dark:bg-zinc-950 dark:text-white dark:focus:bg-zinc-950",
             nameError ? "border-rose-300 dark:border-rose-400" : "border-zinc-200 dark:border-white/10"
           )}
-          placeholder="เช่น นาย A"
+          placeholder="เช่น มิกซ์, เจน, บอส"
           autoComplete="off"
         />
         {nameError && <p className="text-xs font-bold text-rose-600 dark:text-rose-300">{nameError}</p>}
@@ -110,7 +112,7 @@ export function PersonCard({
             <div className="min-w-0">
               <p className="text-sm font-black text-zinc-950 dark:text-white">รายการอาหาร</p>
               <p className="truncate text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                เพิ่มได้หลายเมนูต่อคน
+                เพิ่มได้หลายเมนูต่อผู้สั่ง
               </p>
             </div>
           </div>
@@ -133,7 +135,7 @@ export function PersonCard({
               exit={{ opacity: 0, y: -8 }}
               className="rounded-2xl border border-dashed border-zinc-300 bg-white p-4 text-center text-sm font-bold text-zinc-500 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-400"
             >
-              เพิ่มเมนูแรกของคนนี้
+              เพิ่มเมนูแรกของผู้สั่งนี้
             </motion.div>
           ) : (
             <motion.div key="items" layout className="space-y-2">
@@ -156,7 +158,7 @@ export function PersonCard({
                         onUpdateItem(person.id, item.id, { name: event.target.value })
                       }
                       className="h-12 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3 text-sm font-bold text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/12 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:focus:bg-zinc-950"
-                      placeholder={itemIndex === 0 ? "เพิ่มเมนูแรกของคนนี้" : "ชื่อเมนู"}
+                      placeholder={itemIndex === 0 ? "เพิ่มเมนูแรกของผู้สั่งนี้" : "ชื่อเมนู"}
                       autoComplete="off"
                     />
                   </label>
@@ -201,7 +203,7 @@ export function PersonCard({
         </AnimatePresence>
 
         <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 dark:bg-zinc-900">
-          <span className="text-sm font-bold text-zinc-500 dark:text-zinc-400">รวมของคนนี้</span>
+          <span className="text-sm font-bold text-zinc-500 dark:text-zinc-400">รวมของผู้สั่งนี้</span>
           <span className="text-lg font-black text-zinc-950 dark:text-white">
             {formatMoney(personTotalCents)} บาท
           </span>

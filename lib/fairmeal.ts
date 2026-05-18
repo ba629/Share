@@ -59,10 +59,14 @@ export const splitModeLabels: Record<SplitMode, string> = {
 };
 
 export const splitModeDescriptions: Record<SplitMode, string> = {
-  "proportional-discount": "คนที่กินเยอะ จะรับส่วนลดมากกว่า เพื่อความแฟร์",
-  "equal-discount": "ทุกคนได้ส่วนลดเท่ากัน แล้วค่อยบวกค่าอื่นตามยอดหลังลด",
-  "equal-total": "รวมทุกอย่างแล้วหารเท่ากันทุกคน เหมาะกับมื้อที่แชร์กันจริง ๆ"
+  "proportional-discount": "ผู้สั่งที่กินเยอะ จะรับส่วนลดมากกว่า เพื่อความแฟร์",
+  "equal-discount": "ผู้สั่งแต่ละรายได้ส่วนลดเท่ากัน แล้วค่อยบวกค่าอื่นตามยอดหลังลด",
+  "equal-total": "รวมทุกอย่างแล้วหารเท่ากันตามจำนวนผู้สั่ง เหมาะกับมื้อที่แชร์กันจริง ๆ"
 };
+
+export function formatParticipantFallback(index: number): string {
+  return `ผู้สั่ง #${index + 1}`;
+}
 
 export function parseMoneyToCents(value: string): number {
   const normalized = value.trim().replace(/,/g, "");
@@ -209,7 +213,7 @@ export function calculateSplit(
     allocatedTotalCents += totalCents;
     results.push({
       id: person.id,
-      name: person.name.trim() || `คนที่ ${index + 1}`,
+      name: person.name.trim() || formatParticipantFallback(index),
       items: person.items.map((item) => ({
         ...item,
         price: Number.isFinite(item.price) ? Math.max(0, item.price) : 0
@@ -257,7 +261,7 @@ export function buildLineSummary(calculation: CalculationResult): string {
     `ค่าส่ง: ${formatMoney(calculation.deliveryFeeCents)} บาท`,
     `ยอดสุทธิ: ${formatMoney(calculation.netTotalCents)} บาท`,
     "",
-    "ยอดที่แต่ละคนต้องจ่าย:",
+    "ยอดที่ผู้สั่งแต่ละรายต้องจ่าย:",
     ...calculation.results.map((result) => `- ${result.name}: ${formatMoney(result.totalCents)} บาท`)
   ].join("\n");
 }
@@ -310,7 +314,7 @@ export function buildAllSummaryText({
     `ยอดสุทธิ: ${formatMoney(calculation.netTotalCents)} บาท`,
     "",
     ...calculation.results.flatMap((result, index) => [
-      `คนที่ ${index + 1}: ${result.name} ${formatMoney(result.totalCents)} บาท`,
+      `${result.name}: ${formatMoney(result.totalCents)} บาท`,
       ...(result.items.length > 0
         ? result.items.map(
             (item, itemIndex) =>

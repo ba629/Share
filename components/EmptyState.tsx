@@ -14,10 +14,10 @@ export function EmptyState({ onAddPerson }: { onAddPerson: () => void }) {
         <UsersRound className="h-7 w-7" />
       </div>
       <h3 className="mt-4 text-xl font-black text-zinc-950 dark:text-white">
-        เริ่มเพิ่มเพื่อนคนแรกได้เลย 👋
+        เริ่มเพิ่มผู้สั่งรายแรกได้เลย 👋
       </h3>
       <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-zinc-600 dark:text-zinc-300">
-        ใส่ชื่อและรายการอาหาร ระบบจะสรุปยอดจ่ายให้ทันที
+        ใส่ชื่อผู้สั่งและรายการอาหาร ระบบจะสรุปยอดจ่ายให้ทันที
       </p>
       <button
         type="button"
@@ -25,7 +25,7 @@ export function EmptyState({ onAddPerson }: { onAddPerson: () => void }) {
         className="mt-5 inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950"
       >
         <Plus className="h-5 w-5" />
-        เพิ่มคน
+        + เพิ่มผู้สั่ง
       </button>
     </motion.div>
   );

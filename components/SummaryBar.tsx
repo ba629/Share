@@ -34,7 +34,7 @@ export function SummaryBar({
           value={`${formatMoney(netTotalCents)} ฿`}
           highlighted
         />
-        <Metric icon={Users} label="คน" value={`${peopleCount}`} compact />
+        <Metric icon={Users} label="ผู้สั่ง" value={`${peopleCount}`} compact />
         <button
           type="button"
           aria-label={isDark ? "เปลี่ยนเป็นโหมดสว่าง" : "เปลี่ยนเป็นโหมดมืด"}

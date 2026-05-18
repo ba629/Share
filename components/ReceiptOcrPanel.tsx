@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, Camera, FileImage, RotateCcw, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Person } from "@/lib/fairmeal";
+import { formatParticipantFallback } from "@/lib/fairmeal";
 import { emptyOcrReceipt, normalizeOcrReceipt, type OcrReceiptResult } from "@/lib/ocr";
 import { cn } from "@/lib/utils";
 
@@ -226,7 +227,7 @@ export function ReceiptOcrPanel({ people, onImportReceipt }: ReceiptOcrPanelProp
                       onChange={(value) => updateItem(index, { totalPrice: value })}
                     />
                     <AssignField
-                      label="ลงให้ใคร"
+                      label="ผู้สั่ง"
                       value={assignments[String(index)] ?? ""}
                       people={people}
                       onChange={(value) => updateAssignment(index, value)}
@@ -351,10 +352,10 @@ function AssignField({
         onChange={(event) => onChange(event.target.value)}
         className="h-12 w-full rounded-2xl border border-zinc-200 bg-white px-3 text-sm font-black text-zinc-950 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/12 dark:border-white/10 dark:bg-zinc-900 dark:text-white"
       >
-        <option value="">ยังไม่ระบุคน</option>
+        <option value="">ยังไม่ระบุผู้สั่ง</option>
         {people.map((person, index) => (
           <option key={person.id} value={person.id}>
-            {person.name.trim() || `คนที่ ${index + 1}`}
+            {person.name.trim() || formatParticipantFallback(index)}
           </option>
         ))}
       </select>
