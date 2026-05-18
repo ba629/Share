@@ -22,9 +22,9 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(circle at 15% 5%, rgba(16, 185, 129, 0.12), transparent 28rem),
-    radial-gradient(circle at 85% 12%, rgba(245, 158, 11, 0.10), transparent 24rem),
-    #fafafa;
+    radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.18), transparent 30rem),
+    radial-gradient(circle at 88% 8%, rgba(52, 211, 153, 0.14), transparent 26rem),
+    linear-gradient(145deg, #ecfdf5 0%, #ffffff 42%, #f0fdfa 100%);
   color: #0f172a;
   font-family:
     Arial,
@@ -34,9 +34,9 @@ body {
 
 .dark body {
   background:
-    radial-gradient(circle at 15% 5%, rgba(16, 185, 129, 0.14), transparent 28rem),
-    radial-gradient(circle at 85% 12%, rgba(245, 158, 11, 0.10), transparent 24rem),
-    #09090b;
+    radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.18), transparent 30rem),
+    radial-gradient(circle at 90% 10%, rgba(20, 184, 166, 0.14), transparent 28rem),
+    linear-gradient(145deg, #09090b 0%, #0f1512 46%, #09090b 100%);
   color: #fafafa;
 }
 
@@ -65,4 +65,34 @@ input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {
   margin: 0;
   appearance: none;
+}
+
+@layer components {
+  .glass-panel {
+    @apply rounded-[2rem] border border-white/50 bg-white/60 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70;
+  }
+
+  .glass-inner {
+    @apply border border-white/60 bg-white/70 backdrop-blur-md dark:border-white/10 dark:bg-zinc-800/80;
+  }
+
+  .glass-input {
+    @apply border border-white/60 bg-white/70 text-zinc-950 placeholder:text-zinc-400 shadow-sm outline-none transition backdrop-blur-md focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-500/15 dark:border-white/10 dark:bg-zinc-800/80 dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:bg-zinc-800;
+  }
+
+  .ios-primary {
+    @apply bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/20 transition hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.98] disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .ios-secondary {
+    @apply border border-white/60 bg-white/70 text-zinc-800 shadow-sm backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-[0.98] dark:border-white/10 dark:bg-zinc-800/80 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:focus:ring-offset-zinc-950;
+  }
+
+  .ios-segment {
+    @apply rounded-2xl border border-white/50 bg-white/45 p-1 shadow-inner backdrop-blur-md dark:border-white/10 dark:bg-zinc-950/30;
+  }
+
+  .ios-segment-active {
+    @apply bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm shadow-emerald-500/20;
+  }
 }

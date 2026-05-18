@@ -8,7 +8,7 @@ export function EmptyState({ onAddPerson }: { onAddPerson: () => void }) {
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-3xl border border-dashed border-emerald-300 bg-emerald-50/80 p-6 text-center dark:border-emerald-400/30 dark:bg-emerald-400/10"
+      className="rounded-3xl border border-dashed border-emerald-300/80 bg-emerald-50/60 p-6 text-center backdrop-blur-md dark:border-emerald-400/30 dark:bg-emerald-400/10"
     >
       <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white text-emerald-700 shadow-sm dark:bg-zinc-900 dark:text-emerald-300">
         <UsersRound className="h-7 w-7" />
@@ -22,7 +22,7 @@ export function EmptyState({ onAddPerson }: { onAddPerson: () => void }) {
       <button
         type="button"
         onClick={onAddPerson}
-        className="mt-5 inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950"
+        className="ios-primary mt-5 inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950"
       >
         <Plus className="h-5 w-5" />
         + เพิ่มผู้สั่ง

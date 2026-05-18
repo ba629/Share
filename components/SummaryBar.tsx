@@ -24,7 +24,7 @@ export function SummaryBar({
     <motion.header
       initial={{ y: -18, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="sticky top-0 z-30 -mx-4 border-b border-white/70 bg-zinc-50/82 px-4 py-3 backdrop-blur-2xl dark:border-white/10 dark:bg-zinc-950/78 sm:-mx-6 sm:px-6"
+      className="sticky top-0 z-30 -mx-4 border-b border-white/70 bg-white/45 px-4 py-3 backdrop-blur-2xl dark:border-white/10 dark:bg-zinc-950/55 sm:-mx-6 sm:px-6"
     >
       <div className="mx-auto flex max-w-6xl items-center gap-2">
         <Metric icon={ReceiptText} label="ยอดรวม" value={`${formatMoney(originalTotalCents)} ฿`} />
@@ -39,7 +39,7 @@ export function SummaryBar({
           type="button"
           aria-label={isDark ? "เปลี่ยนเป็นโหมดสว่าง" : "เปลี่ยนเป็นโหมดมืด"}
           onClick={onToggleTheme}
-          className="ml-1 grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-zinc-200 bg-white text-zinc-800 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:ring-offset-zinc-950"
+          className="ios-secondary ml-1 grid h-12 w-12 shrink-0 place-items-center rounded-2xl"
         >
           {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
         </button>
@@ -66,8 +66,8 @@ function Metric({
       className={cn(
         "min-w-0 flex-1 rounded-2xl border p-3 shadow-sm transition",
         highlighted
-          ? "border-emerald-200 bg-emerald-600 text-white shadow-emerald-600/20 dark:border-emerald-400/40"
-          : "border-zinc-200 bg-white/88 text-zinc-900 dark:border-white/10 dark:bg-zinc-900/88 dark:text-zinc-100",
+          ? "border-emerald-300/70 bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-emerald-500/20 dark:border-emerald-400/40"
+          : "border-white/60 bg-white/60 text-zinc-900 backdrop-blur-md dark:border-white/10 dark:bg-zinc-800/70 dark:text-zinc-100",
         compact && "max-w-[5.75rem] flex-none"
       )}
     >

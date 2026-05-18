@@ -3,12 +3,11 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Settings2, Truck } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import type { DiscountSplitMode, DiscountType, ExpenseMode } from "@/lib/fairmeal";
+import type { DiscountType, ExpenseMode } from "@/lib/fairmeal";
 import { cn } from "@/lib/utils";
 
 type ExpenseSettingsProps = {
   discountType: DiscountType;
-  discountSplitMode: DiscountSplitMode;
   discount: string;
   serviceMode: ExpenseMode;
   servicePercent: string;
@@ -23,7 +22,6 @@ type ExpenseSettingsProps = {
     delivery?: string;  
   };
   onDiscountTypeChange: (value: DiscountType) => void;
-  onDiscountSplitModeChange: (value: DiscountSplitMode) => void;
   onDiscountChange: (value: string) => void;
   onServiceModeChange: (value: ExpenseMode) => void;
   onServicePercentChange: (value: string) => void;
@@ -38,7 +36,6 @@ type ExpenseSettingsProps = {
 
 export function ExpenseSettings({
   discountType,
-  discountSplitMode,
   discount,
   serviceMode,
   servicePercent,
@@ -48,7 +45,6 @@ export function ExpenseSettings({
   delivery,
   errors,
   onDiscountTypeChange,
-  onDiscountSplitModeChange,
   onDiscountChange,
   onServiceModeChange,
   onServicePercentChange,
@@ -63,7 +59,7 @@ export function ExpenseSettings({
   const [open, setOpen] = useState(true);
 
   return (
-    <section className="rounded-3xl border border-zinc-200 bg-white p-4 shadow-soft dark:border-white/10 dark:bg-zinc-900/84">
+    <section className="glass-panel p-4">
       <button
         type="button"
         aria-expanded={open}
@@ -79,7 +75,7 @@ export function ExpenseSettings({
               ค่าใช้จ่ายเพิ่มเติม
             </span>
             <span className="block text-sm font-semibold text-zinc-500 dark:text-zinc-400">
-              ส่วนลด, service, VAT และค่าส่ง
+              ส่วนลด, ค่าส่ง, Service Charge และ VAT
             </span>
           </span>
         </span>
@@ -99,7 +95,7 @@ export function ExpenseSettings({
                 <div
                   role="radiogroup"
                   aria-label="ประเภทส่วนลด"
-                  className="grid grid-cols-2 gap-1 rounded-2xl bg-zinc-100 p-1 dark:bg-zinc-950"
+                  className="ios-segment grid grid-cols-2 gap-1"
                 >
                   <DiscountTypeButton
                     value="amount"
@@ -115,26 +111,6 @@ export function ExpenseSettings({
                   >
                     %
                   </DiscountTypeButton>
-                </div>
-                <div
-                  role="radiogroup"
-                  aria-label="วิธีกระจายส่วนลด"
-                  className="grid grid-cols-2 gap-1 rounded-2xl bg-zinc-100 p-1 dark:bg-zinc-950"
-                >
-                  <DiscountSplitButton
-                    value="proportional"
-                    selected={discountSplitMode === "proportional"}
-                    onClick={onDiscountSplitModeChange}
-                  >
-                    ตามสัดส่วน
-                  </DiscountSplitButton>
-                  <DiscountSplitButton
-                    value="equal"
-                    selected={discountSplitMode === "equal"}
-                    onClick={onDiscountSplitModeChange}
-                  >
-                    ลดเท่ากัน
-                  </DiscountSplitButton>
                 </div>
                 <SmartField
                   label="ส่วนลด"
@@ -201,36 +177,7 @@ function DiscountTypeButton({
       className={cn(
         "h-10 rounded-xl text-sm font-black transition focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950",
         selected
-          ? "bg-white text-emerald-700 shadow-sm dark:bg-emerald-600 dark:text-white"
-          : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
-function DiscountSplitButton({
-  value,
-  selected,
-  onClick,
-  children
-}: {
-  value: DiscountSplitMode;
-  selected: boolean;
-  onClick: (value: DiscountSplitMode) => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      onClick={() => onClick(value)}
-      className={cn(
-        "h-10 rounded-xl text-sm font-black transition focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950",
-        selected
-          ? "bg-white text-emerald-700 shadow-sm dark:bg-emerald-600 dark:text-white"
+          ? "ios-segment-active"
           : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
       )}
     >
@@ -263,7 +210,7 @@ function ExpenseModeField({
       <div
         role="radiogroup"
         aria-label={`${label} mode`}
-        className="grid grid-cols-2 gap-1 rounded-2xl bg-zinc-100 p-1 dark:bg-zinc-950"
+        className="ios-segment grid grid-cols-2 gap-1"
       >
         <ExpenseModeButton value="amount" selected={mode === "amount"} onClick={onModeChange}>
           บาท
@@ -305,7 +252,7 @@ function ExpenseModeButton({
       className={cn(
         "h-10 rounded-xl text-sm font-black transition focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950",
         selected
-          ? "bg-white text-emerald-700 shadow-sm dark:bg-emerald-600 dark:text-white"
+          ? "ios-segment-active"
           : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
       )}
     >
@@ -345,8 +292,8 @@ function SmartField({
           onBlur={onBlur}
           onWheel={(event) => event.currentTarget.blur()}
           className={cn(
-            "h-14 w-full rounded-2xl border bg-zinc-50 px-4 pr-10 text-right text-lg font-black text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/12 dark:bg-zinc-950 dark:text-white dark:focus:bg-zinc-950",
-            error ? "border-rose-300 dark:border-rose-400" : "border-zinc-200 dark:border-white/10"
+            "glass-input h-14 w-full rounded-2xl px-4 pr-10 text-right text-lg font-black",
+            error && "border-rose-300 dark:border-rose-400"
           )}
           placeholder="0"
           autoComplete="off"

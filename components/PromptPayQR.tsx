@@ -10,7 +10,7 @@ type PromptPayQRProps = {
 
 export function PromptPayQR({ qrCode, personName, amountText }: PromptPayQRProps) {
   return (
-    <div className="grid min-h-[236px] place-items-center rounded-[1.75rem] border border-zinc-100 bg-zinc-50/80 p-3 shadow-inner dark:border-white/10 dark:bg-zinc-950/70">
+    <div className="grid min-h-[236px] place-items-center rounded-[1.75rem] border border-white/60 bg-white/50 p-3 shadow-inner backdrop-blur-md dark:border-white/10 dark:bg-zinc-800/70">
       {qrCode ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img

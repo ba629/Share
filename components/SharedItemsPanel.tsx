@@ -24,7 +24,7 @@ export function SharedItemsPanel({
   onToggleParticipant
 }: SharedItemsPanelProps) {
   return (
-    <section className="rounded-[2rem] border border-zinc-200 bg-white p-4 shadow-soft dark:border-white/10 dark:bg-zinc-900/84 sm:p-5">
+    <section className="glass-panel p-4 sm:p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">
@@ -41,7 +41,7 @@ export function SharedItemsPanel({
           type="button"
           onClick={onAdd}
           disabled={people.length === 0}
-          className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-4 text-sm font-black text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 dark:focus:ring-offset-zinc-950"
+          className="ios-primary flex h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-black focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950"
         >
           <Plus className="h-4 w-4" />
           เพิ่มรายการแชร์
@@ -55,7 +55,7 @@ export function SharedItemsPanel({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="rounded-3xl border border-dashed border-zinc-300 bg-zinc-50 p-5 text-center text-sm font-bold text-zinc-500 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-400"
+            className="rounded-3xl border border-dashed border-white/70 bg-white/45 p-5 text-center text-sm font-bold text-zinc-500 backdrop-blur-md dark:border-white/10 dark:bg-zinc-800/50 dark:text-zinc-400"
           >
             เพิ่มเมนูที่แชร์กัน เช่น หม้อไฟ พิซซ่า หรือของหวานรวม
           </motion.div>
@@ -72,7 +72,7 @@ export function SharedItemsPanel({
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
-                  className="rounded-3xl bg-zinc-50 p-3 dark:bg-zinc-950"
+                  className="glass-inner rounded-3xl p-3"
                 >
                   <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_9rem_2.75rem] sm:items-start">
                     <label className="space-y-1.5">
@@ -82,7 +82,7 @@ export function SharedItemsPanel({
                       <input
                         value={item.name}
                         onChange={(event) => onUpdate(item.id, { name: event.target.value })}
-                        className="h-12 w-full rounded-2xl border border-zinc-200 bg-white px-3 text-sm font-bold text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/12 dark:border-white/10 dark:bg-zinc-900 dark:text-white"
+                        className="glass-input h-12 w-full rounded-2xl px-3 text-sm font-bold"
                         placeholder="เช่น หม้อไฟ"
                       />
                     </label>
@@ -93,7 +93,7 @@ export function SharedItemsPanel({
                         value={item.price === 0 ? "" : String(item.price)}
                         onChange={(event) => onUpdate(item.id, { price: toNumber(event.target.value) })}
                         onWheel={(event) => event.currentTarget.blur()}
-                        className="h-12 w-full rounded-2xl border border-zinc-200 bg-white px-3 text-right text-sm font-black text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/12 dark:border-white/10 dark:bg-zinc-900 dark:text-white"
+                        className="glass-input h-12 w-full rounded-2xl px-3 text-right text-sm font-black"
                         placeholder="0.00"
                       />
                     </label>
@@ -120,7 +120,7 @@ export function SharedItemsPanel({
                             "min-h-10 rounded-full border px-3 text-sm font-black transition focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950",
                             selected
                               ? "border-emerald-200 bg-emerald-600 text-white shadow-sm shadow-emerald-600/20"
-                              : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-300"
+                              : "border-white/60 bg-white/60 text-zinc-600 backdrop-blur-md hover:bg-white dark:border-white/10 dark:bg-zinc-800/70 dark:text-zinc-300"
                           )}
                         >
                           {person.name.trim() || formatParticipantFallback(personIndex)}
@@ -129,7 +129,7 @@ export function SharedItemsPanel({
                     })}
                   </div>
 
-                  <div className="mt-3 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300">
+                  <div className="mt-3 rounded-2xl border border-white/60 bg-white/60 px-4 py-3 text-sm font-bold text-zinc-600 backdrop-blur-md dark:border-white/10 dark:bg-zinc-800/70 dark:text-zinc-300">
                     {participantCount > 0
                       ? `หาร ${participantCount} ผู้สั่ง ประมาณ ${formatMoney(perPersonCents)} บาท/ราย`
                       : "เลือกผู้สั่งอย่างน้อย 1 รายเพื่อคำนวณรายการแชร์นี้"}

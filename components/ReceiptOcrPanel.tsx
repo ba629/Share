@@ -94,7 +94,7 @@ export function ReceiptOcrPanel({ people, onImportReceipt }: ReceiptOcrPanelProp
   }
 
   return (
-    <section className="rounded-[2rem] border border-zinc-200 bg-white p-4 shadow-soft dark:border-white/10 dark:bg-zinc-900/84 sm:p-5">
+    <section className="glass-panel p-4 sm:p-5">
       <input
         ref={inputRef}
         type="file"
@@ -124,7 +124,7 @@ export function ReceiptOcrPanel({ people, onImportReceipt }: ReceiptOcrPanelProp
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={loading}
-          className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 text-base font-black text-white shadow-lg shadow-emerald-600/20 transition hover:-translate-y-0.5 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-60 dark:focus:ring-offset-zinc-950"
+          className="ios-primary flex h-14 items-center justify-center gap-2 rounded-full px-5 text-base font-black focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950"
         >
           <FileImage className="h-5 w-5" />
           สแกนบิล
@@ -151,7 +151,7 @@ export function ReceiptOcrPanel({ people, onImportReceipt }: ReceiptOcrPanelProp
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="mt-5 rounded-3xl border border-zinc-200 bg-zinc-50 p-4 dark:border-white/10 dark:bg-zinc-950"
+            className="glass-inner mt-5 rounded-3xl p-4"
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
@@ -160,7 +160,7 @@ export function ReceiptOcrPanel({ people, onImportReceipt }: ReceiptOcrPanelProp
                   OCR อาจอ่านผิดได้ แก้รายการและยอดให้ถูกต้องก่อนกดนำเข้า
                 </p>
               </div>
-              <span className="rounded-full bg-white px-3 py-1.5 text-xs font-black text-zinc-600 shadow-sm dark:bg-zinc-900 dark:text-zinc-300">
+              <span className="rounded-full border border-white/60 bg-white/70 px-3 py-1.5 text-xs font-black text-zinc-600 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-zinc-800/80 dark:text-zinc-300">
                 Confidence {(receipt.confidence * 100).toFixed(0)}%
               </span>
             </div>
@@ -191,7 +191,7 @@ export function ReceiptOcrPanel({ people, onImportReceipt }: ReceiptOcrPanelProp
                       items: [...receipt.items, { name: "", quantity: 1, unitPrice: 0, totalPrice: 0 }]
                     })
                   }
-                  className="rounded-full bg-white px-3 py-1.5 text-xs font-black text-emerald-700 shadow-sm transition hover:bg-emerald-50 dark:bg-zinc-900 dark:text-emerald-300"
+                  className="ios-secondary rounded-full px-3 py-1.5 text-xs font-black text-emerald-700 dark:text-emerald-300"
                 >
                   เพิ่มรายการ
                 </button>
@@ -204,7 +204,7 @@ export function ReceiptOcrPanel({ people, onImportReceipt }: ReceiptOcrPanelProp
                 receipt.items.map((item, index) => (
                   <div
                     key={`ocr-item-${index}`}
-                    className="grid gap-2 rounded-2xl bg-white p-3 shadow-sm dark:bg-zinc-900 sm:grid-cols-[minmax(0,1.2fr)_5rem_7rem_7rem_minmax(8rem,0.8fr)_auto] sm:items-end"
+                    className="glass-inner grid gap-2 rounded-2xl p-3 shadow-sm sm:grid-cols-[minmax(0,1.2fr)_5rem_7rem_7rem_minmax(8rem,0.8fr)_auto] sm:items-end"
                   >
                     <TextField
                       label="ชื่อรายการ"
@@ -255,7 +255,7 @@ export function ReceiptOcrPanel({ people, onImportReceipt }: ReceiptOcrPanelProp
                       discount: { ...receipt.discount, type: event.target.value === "percent" ? "percent" : "amount" }
                     })
                   }
-                  className="h-12 w-full rounded-2xl border border-zinc-200 bg-white px-3 text-sm font-black outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/12 dark:border-white/10 dark:bg-zinc-900 dark:text-white"
+                  className="glass-input h-12 w-full rounded-2xl px-3 text-sm font-black"
                 >
                   <option value="amount">บาท</option>
                   <option value="percent">%</option>
@@ -283,7 +283,7 @@ export function ReceiptOcrPanel({ people, onImportReceipt }: ReceiptOcrPanelProp
               <button
                 type="button"
                 onClick={() => onImportReceipt(receipt, assignments)}
-                className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-zinc-950 px-5 py-3 font-black text-white transition hover:-translate-y-0.5 hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus:ring-offset-zinc-950"
+                className="ios-primary flex h-14 items-center justify-center gap-2 rounded-full px-5 py-3 font-black focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950"
               >
                 <Upload className="h-5 w-5" />
                 นำเข้ารายการ
@@ -291,7 +291,7 @@ export function ReceiptOcrPanel({ people, onImportReceipt }: ReceiptOcrPanelProp
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
-                className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-5 py-3 font-black text-zinc-800 transition hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                className="ios-secondary flex h-14 items-center justify-center gap-2 rounded-full px-5 py-3 font-black"
               >
                 <RotateCcw className="h-5 w-5" />
                 สแกนใหม่
@@ -327,7 +327,7 @@ function TextField({
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-12 w-full rounded-2xl border border-zinc-200 bg-white px-3 text-sm font-black text-zinc-950 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/12 dark:border-white/10 dark:bg-zinc-900 dark:text-white"
+        className="glass-input h-12 w-full rounded-2xl px-3 text-sm font-black"
       />
     </label>
   );
@@ -350,7 +350,7 @@ function AssignField({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-12 w-full rounded-2xl border border-zinc-200 bg-white px-3 text-sm font-black text-zinc-950 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/12 dark:border-white/10 dark:bg-zinc-900 dark:text-white"
+        className="glass-input h-12 w-full rounded-2xl px-3 text-sm font-black"
       >
         <option value="">ยังไม่ระบุผู้สั่ง</option>
         {people.map((person, index) => (
@@ -380,7 +380,7 @@ function NumberField({
         value={String(value)}
         onChange={(event) => onChange(toNumber(event.target.value))}
         onWheel={(event) => event.currentTarget.blur()}
-        className="h-12 w-full rounded-2xl border border-zinc-200 bg-white px-3 text-right text-sm font-black text-zinc-950 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/12 dark:border-white/10 dark:bg-zinc-900 dark:text-white"
+        className="glass-input h-12 w-full rounded-2xl px-3 text-right text-sm font-black"
       />
     </label>
   );

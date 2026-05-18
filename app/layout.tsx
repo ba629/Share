@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "FairMeal Splitter",
-  description: "Split restaurant bills fairly and generate PromptPay QR codes."
+  title: "SplitBite",
+  description: "หารค่าอาหารแบบแฟร์ พร้อม QR PromptPay"
 };
 
 export const viewport: Viewport = {

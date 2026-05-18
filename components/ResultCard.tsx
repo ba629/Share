@@ -73,10 +73,10 @@ export function ResultCard({
       exit={{ opacity: 0, y: -10, scale: 0.985 }}
       transition={{ duration: 0.22 }}
       className={cn(
-        "group relative rounded-[1.75rem] border bg-white p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift dark:bg-zinc-900/88",
+        "group relative overflow-hidden rounded-[2rem] border bg-white/62 p-4 shadow-soft backdrop-blur-xl transition hover:-translate-y-0.5 hover:shadow-lift dark:bg-zinc-900/72",
         paymentStatus === "paid"
           ? "border-emerald-200 ring-1 ring-emerald-500/20 dark:border-emerald-400/30"
-          : "border-zinc-200 dark:border-white/10"
+          : "border-white/55 dark:border-white/10"
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -84,7 +84,7 @@ export function ResultCard({
           <div
             className={cn(
               "grid h-12 w-12 shrink-0 place-items-center rounded-full text-base font-black text-white shadow-lg",
-              paymentStatus === "paid" ? "bg-emerald-600" : "bg-zinc-950 dark:bg-white dark:text-zinc-950"
+              paymentStatus === "paid" ? "bg-emerald-500" : "bg-gradient-to-br from-zinc-900 to-zinc-700 dark:from-zinc-100 dark:to-white dark:text-zinc-950"
             )}
           >
             {getInitial(result.name)}
@@ -121,7 +121,7 @@ export function ResultCard({
         <PromptPayQR qrCode={qrCode} personName={result.name} amountText={amountText} />
       </div>
 
-      <div className="mt-4 rounded-3xl bg-zinc-50 px-4 py-3 dark:bg-zinc-950">
+      <div className="glass-inner mt-4 rounded-3xl px-4 py-3">
         <p className="truncate text-base font-black text-zinc-950 dark:text-white">
           {displayAccountName}
         </p>
@@ -146,7 +146,7 @@ export function ResultCard({
             onClick={() => setMenuOpen((open) => !open)}
             aria-label="เมนูเพิ่มเติม"
             aria-expanded={menuOpen}
-            className="grid h-12 w-full place-items-center rounded-2xl border border-zinc-200 bg-white text-zinc-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-900 dark:focus:ring-offset-zinc-950"
+            className="ios-secondary grid h-12 w-full place-items-center rounded-2xl text-zinc-700 dark:text-zinc-100"
           >
             <MoreHorizontal className="h-5 w-5" />
           </button>
@@ -157,7 +157,7 @@ export function ResultCard({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, y: -4 }}
                 transition={{ duration: 0.14 }}
-                className="absolute right-0 top-14 z-10 min-w-40 rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-lift dark:border-white/10 dark:bg-zinc-950"
+                className="glass-panel absolute right-0 top-14 z-10 min-w-40 p-1.5 shadow-lift"
               >
                 <button
                   type="button"
@@ -182,7 +182,7 @@ export function ResultCard({
           type="button"
           onClick={() => setDetailsOpen((open) => !open)}
           aria-expanded={detailsOpen}
-          className="flex h-11 w-full items-center justify-between rounded-2xl px-3 text-sm font-black text-zinc-500 transition hover:bg-zinc-50 hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:text-zinc-400 dark:hover:bg-zinc-950 dark:hover:text-white dark:focus:ring-offset-zinc-950"
+          className="flex h-11 w-full items-center justify-between rounded-2xl px-3 text-sm font-black text-zinc-500 transition hover:bg-white/45 hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-white dark:focus:ring-offset-zinc-950"
         >
           ดูรายการอาหาร
           <ChevronDown className={cn("h-4 w-4 transition", detailsOpen && "rotate-180")} />
@@ -197,7 +197,7 @@ export function ResultCard({
             >
               <div className="grid gap-2 px-3 pb-2 pt-1 text-sm">
                 {result.items.length === 0 ? (
-                  <p className="rounded-2xl bg-zinc-50 px-3 py-2 font-bold text-zinc-500 dark:bg-zinc-950 dark:text-zinc-400">
+                  <p className="rounded-2xl bg-white/50 px-3 py-2 font-bold text-zinc-500 dark:bg-zinc-800/70 dark:text-zinc-400">
                     ยังไม่มีรายการอาหาร
                   </p>
                 ) : (
@@ -269,7 +269,7 @@ function ShareCardPreview({
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-xs font-black uppercase tracking-[0.16em] text-emerald-700">
-            FairMeal Splitter
+            SplitBite
           </p>
           <h3 className="mt-2 truncate text-2xl font-black">{result.name}</h3>
         </div>
@@ -278,7 +278,7 @@ function ShareCardPreview({
         </div>
       </div>
 
-      <div className="mt-5 rounded-[1.5rem] bg-emerald-600 p-4 text-white">
+      <div className="mt-5 rounded-[1.5rem] bg-gradient-to-r from-emerald-500 to-teal-500 p-4 text-white">
         <p className="text-sm font-bold text-white/80">ยอดที่ต้องจ่าย</p>
         <p className="mt-1 text-4xl font-black leading-none">{amountText}</p>
         <p className="mt-1 text-right text-sm font-bold text-white/80">บาท</p>
@@ -375,7 +375,7 @@ function ActionButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-zinc-200 bg-white px-1 text-xs font-black text-zinc-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-55 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-900 dark:focus:ring-offset-zinc-950 sm:text-sm"
+      className="ios-secondary flex h-12 items-center justify-center gap-1.5 rounded-2xl px-1 text-xs font-black disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-55 sm:text-sm"
     >
       <Icon className={cn("h-4 w-4 shrink-0", spinning && "animate-spin")} />
       {label}

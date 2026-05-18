@@ -1,10 +1,10 @@
-# FairMeal Splitter
+# SplitBite
 
-เว็บแอปหน้าเดียวสำหรับหารค่าอาหารแบบแฟร์ พร้อมสร้าง QR PromptPay แยกตามยอดที่ผู้สั่งแต่ละรายต้องจ่าย ใช้ Next.js, TypeScript และ Tailwind CSS พร้อม deploy บน Vercel
+เว็บแอปหน้าเดียวสำหรับหารค่าอาหารแบบแฟร์ พร้อม QR PromptPay ใช้ Next.js, TypeScript และ Tailwind CSS พร้อม deploy บน Vercel
 
 ## Features
 
-- Modern mobile-first fintech UI พร้อม sticky summary bar, dark mode และ autosave ด้วย localStorage
+- Modern mobile-first iOS glass fintech UI พร้อม sticky summary bar, dark mode และ autosave ด้วย localStorage
 - เพิ่ม/ลบผู้สั่งอาหารได้ไม่จำกัด
 - การ์ดผู้สั่งอาหารพร้อม avatar, badge สัดส่วนการกิน และ validation แบบ realtime
 - กรอกรายการอาหารต่อผู้สั่ง และเพิ่มรายการแชร์ เช่น หม้อไฟหรือของหวานรวม
@@ -78,7 +78,7 @@ npm run build
 
 1. Push โปรเจกต์นี้ขึ้น GitHub, GitLab หรือ Bitbucket
 2. เข้า `https://vercel.com` แล้วกด `Add New...` > `Project`
-3. เลือก repository ของ `FairMeal Splitter`
+3. เลือก repository ของ `SplitBite`
 4. ตั้งค่า Framework Preset เป็น `Next.js`
 5. ใช้ค่า default:
    - Install Command: `npm install`
@@ -91,13 +91,12 @@ npm run build
 
 - `originalTotal` คือผลรวมยอดอาหารของผู้สั่งทั้งหมด
 - ส่วนลดถูกจำกัดไม่ให้เกิน `originalTotal`
-- Fair Split: ผู้สั่งจ่ายตามรายการตัวเอง + ส่วนแบ่งรายการแชร์
-- Equal Split: รวมอาหารทั้งหมดแล้วหารเท่ากัน
-- Weighted Split: รวมอาหารทั้งหมดแล้วหารตามน้ำหนักที่กำหนด
+- Fair Split: ผู้สั่งจ่ายตามรายการตัวเอง + ส่วนแบ่งรายการแชร์ และกระจายส่วนลด/Service/VAT/ค่าส่งตามสัดส่วนยอดอาหาร
+- Equal Split: รวมยอดสุทธิสุดท้ายแล้วหารเท่ากันทุกผู้สั่ง
+- Weighted Split: รวมยอดสุทธิสุดท้ายแล้วหารตามน้ำหนักที่กำหนด
 - Shared Only: คิดเฉพาะรายการแชร์
-- ส่วนลดเลือกกระจายได้ตามสัดส่วนหรือเท่ากันทุกผู้สั่ง
-- Service Charge และ VAT คำนวณจากยอดหลังหักส่วนลด แล้วกระจายตามฐานยอดหลังลด
-- ค่าส่ง / ค่าบริการเพิ่มเติมหารเท่ากันทุกผู้สั่ง
+- ส่วนลด, Service Charge, VAT และค่าส่ง / ค่าบริการเพิ่มเติมรองรับโหมดบาทและเปอร์เซ็นต์
+- Service Charge และ VAT คำนวณจากยอดหลังหักส่วนลด แล้วกระจายตาม split mode ที่เลือก
 - หลังปัดเศษ ระบบจะบวก/ลบส่วนต่างให้ผู้สั่งรายสุดท้าย เพื่อให้ยอดรวมของทุกผู้สั่งตรงกับยอดสุทธิ
 
 ค่าเริ่มต้นในหน้าเว็บคือ `ผู้สั่ง #1 = 70`, `ผู้สั่ง #2 = 50`, `ส่วนลด = 20` ซึ่งได้ผลลัพธ์ประมาณ `ผู้สั่ง #1 = 58.33` และ `ผู้สั่ง #2 = 41.67`

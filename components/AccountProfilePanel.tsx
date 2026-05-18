@@ -35,7 +35,7 @@ export function AccountProfilePanel({
   onGenerateQr
 }: AccountProfilePanelProps) {
   return (
-    <section className="rounded-[2rem] border border-zinc-200 bg-white p-4 shadow-soft dark:border-white/10 dark:bg-zinc-900/84 sm:p-5">
+    <section className="glass-panel p-4 sm:p-5">
       <div className="flex items-center gap-3">
         <span className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">
           <WalletCards className="h-6 w-6" />
@@ -53,7 +53,7 @@ export function AccountProfilePanel({
         <select
           value={activeProfileId}
           onChange={(event) => onSelectProfile(event.target.value)}
-          className="h-14 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 text-base font-black text-zinc-950 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/12 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:focus:bg-zinc-950"
+          className="glass-input h-14 w-full rounded-2xl px-4 text-base font-black"
           aria-label="เลือกบัญชี PromptPay ที่บันทึกไว้"
         >
           <option value="">กรอกบัญชีใหม่</option>
@@ -65,7 +65,7 @@ export function AccountProfilePanel({
         </select>
       </label>
 
-      <div className="mt-4 rounded-3xl border border-emerald-100 bg-emerald-50/80 p-4 dark:border-emerald-400/20 dark:bg-emerald-400/10">
+      <div className="mt-4 rounded-3xl border border-emerald-200/70 bg-emerald-50/70 p-4 shadow-sm backdrop-blur-md dark:border-emerald-400/20 dark:bg-emerald-400/10">
         <div className="flex items-center gap-3">
           <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-emerald-700 shadow-sm dark:bg-zinc-950 dark:text-emerald-300">
             <UserRound className="h-5 w-5" />
@@ -87,8 +87,8 @@ export function AccountProfilePanel({
           value={accountName}
           onChange={(event) => onAccountNameChange(event.target.value)}
           className={cn(
-            "h-14 w-full rounded-2xl border bg-zinc-50 px-4 text-base font-black text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/12 dark:bg-zinc-950 dark:text-white dark:focus:bg-zinc-950",
-            accountNameError ? "border-rose-300 dark:border-rose-400" : "border-zinc-200 dark:border-white/10"
+            "glass-input h-14 w-full rounded-2xl px-4 text-base font-black",
+            accountNameError && "border-rose-300 dark:border-rose-400"
           )}
           placeholder="เช่น Siva T."
           autoComplete="name"
@@ -107,8 +107,8 @@ export function AccountProfilePanel({
           value={promptpayNumber}
           onChange={(event) => onPromptpayNumberChange(event.target.value)}
           className={cn(
-            "h-14 w-full rounded-2xl border bg-zinc-50 px-4 text-base font-black text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/12 dark:bg-zinc-950 dark:text-white dark:focus:bg-zinc-950",
-            promptPayError ? "border-rose-300 dark:border-rose-400" : "border-zinc-200 dark:border-white/10"
+            "glass-input h-14 w-full rounded-2xl px-4 text-base font-black",
+            promptPayError && "border-rose-300 dark:border-rose-400"
           )}
           placeholder="0812345678"
           autoComplete="off"
@@ -126,7 +126,7 @@ export function AccountProfilePanel({
         <button
           type="button"
           onClick={onSaveProfile}
-          className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 text-base font-black text-emerald-800 transition hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-200 dark:hover:bg-emerald-400/15 dark:focus:ring-offset-zinc-950"
+          className="ios-secondary flex h-14 w-full items-center justify-center gap-2 rounded-full px-5 text-base font-black"
         >
           <Save className="h-5 w-5" />
           บันทึกบัญชีนี้
@@ -135,7 +135,7 @@ export function AccountProfilePanel({
           type="button"
           onClick={onGenerateQr}
           disabled={!canGenerateQr}
-          className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-zinc-950 px-5 text-base font-black text-white shadow-lg shadow-zinc-950/10 transition hover:-translate-y-0.5 hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:translate-y-0 disabled:bg-zinc-300 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus:ring-offset-zinc-950 dark:disabled:bg-zinc-700 dark:disabled:text-zinc-400"
+          className="ios-primary flex h-14 w-full items-center justify-center gap-2 rounded-full px-5 text-base font-black focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950"
         >
           <QrCode className="h-5 w-5" />
           Generate QR

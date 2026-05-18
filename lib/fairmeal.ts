@@ -31,8 +31,6 @@ export type DiscountType = "amount" | "percent";
 
 export type ExpenseMode = "amount" | "percent";
 
-export type DiscountSplitMode = "proportional" | "equal";
-
 export type RoundingMode = "none" | "nearest-1" | "nearest-5" | "nearest-10";
 
 export type PaymentStatus = "pending" | "review" | "paid";
@@ -61,7 +59,6 @@ export type CalculationResult = {
   discountValue: number;
   discountAmount: number;
   discountCents: number;
-  discountSplitMode: DiscountSplitMode;
   afterDiscountCents: number;
   serviceMode: ExpenseMode;
   serviceCents: number;
@@ -92,7 +89,7 @@ export const splitModeDescriptions: Record<SplitMode, string> = {
   fair: "กินเท่าไหร่จ่ายเท่านั้น รวมรายการแชร์ตามผู้ที่เลือก",
   equal: "รวมอาหารทั้งหมดแล้วหารเท่ากัน เหมาะกับมื้อที่แชร์กันจริง ๆ",
   weighted: "หารตามน้ำหนักที่กำหนดเอง เช่น ผู้ใหญ่/เด็ก หรือคนกินเยอะ/น้อย",
-  "shared-only": "คิดเฉพาะรายการแชร์ เหมาะกับแยกบิลส่วนกลางออกจากรายการส่วนตัว"
+  "shared-only": "คิดเฉพาะรายการแชร์ เหมาะกับแยกบิลรายการที่แชร์ออกจากรายการส่วนตัว"
 };
 
 export function formatParticipantFallback(index: number): string {
@@ -185,7 +182,6 @@ export function calculateSplit(
   sharedItems: SharedItem[],
   discountType: DiscountType,
   discountInput: string,
-  discountSplitMode: DiscountSplitMode,
   serviceMode: ExpenseMode,
   serviceInput: string,
   vatMode: ExpenseMode,
@@ -223,24 +219,23 @@ export function calculateSplit(
 
   const count = people.length;
   const equalWeights = people.map(() => (count > 0 ? 1 : 0));
-  const discountWeights =
-    discountSplitMode === "equal" ? equalWeights : people.map((person) => baseAllocations[person.id] ?? 0);
+  const baseWeights = people.map((person) => baseAllocations[person.id] ?? 0);
+  const weightedModeWeights = people.map(getPersonWeight);
+  const splitWeights =
+    mode === "equal" ? equalWeights : mode === "weighted" ? weightedModeWeights : baseWeights;
+  const fallbackWeights = splitWeights.some((weight) => weight > 0) ? splitWeights : equalWeights;
+  const discountWeights = splitWeights;
   const discountAllocations = allocateCents(discountCents, discountWeights);
   const afterDiscountAmounts = people.map((person, index) =>
     Math.max(0, (baseAllocations[person.id] ?? 0) - (discountAllocations[index] ?? 0))
   );
   const afterDiscountWeights =
-    afterDiscountAmounts.reduce((sum, cents) => sum + cents, 0) > 0 ? afterDiscountAmounts : equalWeights;
-  const weightedModeWeights = people.map(getPersonWeight);
-  const serviceAllocations = allocateCents(
-    serviceCents,
-    mode === "weighted" ? weightedModeWeights : afterDiscountWeights
-  );
-  const vatAllocations = allocateCents(
-    vatCents,
-    mode === "weighted" ? weightedModeWeights : afterDiscountWeights
-  );
-  const deliveryAllocations = allocateCents(deliveryFeeCents, equalWeights);
+    afterDiscountAmounts.reduce((sum, cents) => sum + cents, 0) > 0 ? afterDiscountAmounts : fallbackWeights;
+  const expenseWeights =
+    mode === "equal" ? equalWeights : mode === "weighted" ? weightedModeWeights : afterDiscountWeights;
+  const serviceAllocations = allocateCents(serviceCents, expenseWeights);
+  const vatAllocations = allocateCents(vatCents, expenseWeights);
+  const deliveryAllocations = allocateCents(deliveryFeeCents, expenseWeights);
   const rawTotals = people.map((person, index) =>
     Math.max(0, (baseAllocations[person.id] ?? 0) - (discountAllocations[index] ?? 0)) +
     (serviceAllocations[index] ?? 0) +
@@ -281,7 +276,6 @@ export function calculateSplit(
     discountValue,
     discountAmount,
     discountCents,
-    discountSplitMode,
     afterDiscountCents,
     serviceMode,
     serviceCents,
@@ -404,7 +398,7 @@ export function buildLineSummary(calculation: CalculationResult): string {
       : `${formatMoney(Math.round(calculation.discountValue * 100))} บาท`;
 
   return [
-    "FairMeal Splitter",
+    "SplitBite",
     `ส่วนลดที่กรอก: ${enteredDiscount}`,
     `มูลค่าส่วนลดจริง: ${formatMoney(calculation.discountCents)} บาท`,
     `ยอดก่อนลด: ${formatMoney(calculation.originalTotalCents)} บาท`,

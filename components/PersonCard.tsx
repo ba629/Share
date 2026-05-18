@@ -58,7 +58,7 @@ export function PersonCard({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -10, scale: 0.98 }}
       transition={{ duration: 0.2 }}
-      className="rounded-3xl border border-zinc-200 bg-white p-4 shadow-soft transition dark:border-white/10 dark:bg-zinc-900/88"
+      className="glass-inner rounded-3xl p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift"
     >
       <div className="flex items-start gap-3">
         <div
@@ -98,8 +98,8 @@ export function PersonCard({
           value={person.name}
           onChange={(event) => onNameChange(person.id, event.target.value)}
           className={cn(
-            "h-14 w-full rounded-2xl border bg-zinc-50 px-4 text-base font-semibold text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/12 dark:bg-zinc-950 dark:text-white dark:focus:bg-zinc-950",
-            nameError ? "border-rose-300 dark:border-rose-400" : "border-zinc-200 dark:border-white/10"
+            "glass-input h-14 w-full rounded-2xl px-4 text-base font-semibold",
+            nameError && "border-rose-300 dark:border-rose-400"
           )}
           placeholder="เช่น มิกซ์, เจน, บอส"
           autoComplete="off"
@@ -115,13 +115,13 @@ export function PersonCard({
             value={String(person.weight ?? 1)}
             onChange={(event) => onWeightChange(person.id, toNumber(event.target.value))}
             onWheel={(event) => event.currentTarget.blur()}
-            className="h-12 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 text-right text-base font-black text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/12 dark:border-white/10 dark:bg-zinc-950 dark:text-white"
+            className="glass-input h-12 w-full rounded-2xl px-4 text-right text-base font-black"
             placeholder="1"
           />
         </label>
       )}
 
-      <div className="mt-4 rounded-[1.35rem] bg-zinc-50 p-3 dark:bg-zinc-950">
+      <div className="glass-inner mt-4 rounded-[1.35rem] p-3">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-emerald-700 shadow-sm dark:bg-zinc-900 dark:text-emerald-300">
@@ -137,7 +137,7 @@ export function PersonCard({
           <button
             type="button"
             onClick={() => onAddItem(person.id)}
-            className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-3 text-xs font-black text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950"
+            className="ios-primary flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-black focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950"
           >
             <Plus className="h-4 w-4" />
             เพิ่มรายการ
@@ -151,7 +151,7 @@ export function PersonCard({
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="rounded-2xl border border-dashed border-zinc-300 bg-white p-4 text-center text-sm font-bold text-zinc-500 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-400"
+              className="rounded-2xl border border-dashed border-white/70 bg-white/60 p-4 text-center text-sm font-bold text-zinc-500 backdrop-blur-md dark:border-white/10 dark:bg-zinc-800/70 dark:text-zinc-400"
             >
               เพิ่มเมนูแรกของผู้สั่งนี้
             </motion.div>
@@ -164,7 +164,7 @@ export function PersonCard({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  className="grid gap-2 rounded-2xl bg-white p-3 shadow-sm dark:bg-zinc-900 sm:grid-cols-[minmax(0,1fr)_9rem_2.75rem] sm:items-start"
+                  className="glass-inner grid gap-2 rounded-2xl p-3 shadow-sm sm:grid-cols-[minmax(0,1fr)_9rem_2.75rem] sm:items-start"
                 >
                   <label className="space-y-1.5">
                     <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400">
@@ -175,7 +175,7 @@ export function PersonCard({
                       onChange={(event) =>
                         onUpdateItem(person.id, item.id, { name: event.target.value })
                       }
-                      className="h-12 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3 text-sm font-bold text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/12 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:focus:bg-zinc-950"
+                      className="glass-input h-12 w-full rounded-2xl px-3 text-sm font-bold"
                       placeholder={itemIndex === 0 ? "เพิ่มเมนูแรกของผู้สั่งนี้" : "ชื่อเมนู"}
                       autoComplete="off"
                     />
@@ -191,10 +191,10 @@ export function PersonCard({
                       }
                       onWheel={(event) => event.currentTarget.blur()}
                       className={cn(
-                        "h-12 w-full rounded-2xl border bg-zinc-50 px-3 text-right text-sm font-black text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/12 dark:bg-zinc-950 dark:text-white dark:focus:bg-zinc-950",
+                        "glass-input h-12 w-full rounded-2xl px-3 text-right text-sm font-black",
                         itemErrors?.[item.id]
                           ? "border-rose-300 dark:border-rose-400"
-                          : "border-zinc-200 dark:border-white/10"
+                          : ""
                       )}
                       placeholder="0.00"
                       aria-label={`ราคา ${item.name || `รายการที่ ${itemIndex + 1}`}`}
@@ -220,7 +220,7 @@ export function PersonCard({
           )}
         </AnimatePresence>
 
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 dark:bg-zinc-900">
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-white/60 bg-white/60 px-4 py-3 backdrop-blur-md dark:border-white/10 dark:bg-zinc-800/70">
           <span className="text-sm font-bold text-zinc-500 dark:text-zinc-400">รวมของผู้สั่งนี้</span>
           <span className="text-lg font-black text-zinc-950 dark:text-white">
             {formatMoney(personTotalCents)} บาท

@@ -42,7 +42,6 @@ import {
   samplePeople,
   type AccountProfile,
   type CalculationResult,
-  type DiscountSplitMode,
   type DiscountType,
   type ExpenseMode,
   type FoodItem,
@@ -72,7 +71,6 @@ type SavedState = {
   people: Person[];
   sharedItems: SharedItem[];
   discountType: DiscountType;
-  discountSplitMode: DiscountSplitMode;
   discount: string;
   serviceMode: ExpenseMode;
   servicePercent: string;
@@ -99,7 +97,6 @@ type BillHistoryItem = {
   people: Person[];
   sharedItems: SharedItem[];
   discountType: DiscountType;
-  discountSplitMode: DiscountSplitMode;
   discount: string;
   serviceMode: ExpenseMode;
   servicePercent: string;
@@ -116,7 +113,6 @@ export default function Home() {
   const [people, setPeople] = useState<Person[]>(samplePeople);
   const [sharedItems, setSharedItems] = useState<SharedItem[]>([]);
   const [discountType, setDiscountType] = useState<DiscountType>("amount");
-  const [discountSplitMode, setDiscountSplitMode] = useState<DiscountSplitMode>("proportional");
   const [discount, setDiscount] = useState("20");
   const [serviceMode, setServiceMode] = useState<ExpenseMode>("percent");
   const [servicePercent, setServicePercent] = useState("0");
@@ -149,7 +145,6 @@ export default function Home() {
       setPeople(savedState.people);
       setSharedItems(savedState.sharedItems);
       setDiscountType(savedState.discountType);
-      setDiscountSplitMode(savedState.discountSplitMode);
       setDiscount(savedState.discount);
       setServiceMode(savedState.serviceMode);
       setServicePercent(savedState.servicePercent);
@@ -190,7 +185,6 @@ export default function Home() {
       people,
       sharedItems,
       discountType,
-      discountSplitMode,
       discount,
       serviceMode,
       servicePercent,
@@ -214,7 +208,6 @@ export default function Home() {
     people,
     sharedItems,
     discountType,
-    discountSplitMode,
     discount,
     serviceMode,
     servicePercent,
@@ -240,7 +233,6 @@ export default function Home() {
         sharedItems,
         discountType,
         discount,
-        discountSplitMode,
         serviceMode,
         servicePercent,
         vatMode,
@@ -255,7 +247,6 @@ export default function Home() {
       sharedItems,
       discountType,
       discount,
-      discountSplitMode,
       serviceMode,
       servicePercent,
       vatMode,
@@ -567,9 +558,9 @@ export default function Home() {
       });
       const qrDataUrl = summaryQrCode || (await generatePromptPayQrWithoutAmount(cleanedPromptPay));
       if (!summaryQrCode) setSummaryQrCode(qrDataUrl);
-      const file = await dataUrlToFile(qrDataUrl, "fairmeal-summary-qr.png");
+      const file = await dataUrlToFile(qrDataUrl, "splitbite-summary-qr.png");
       const shareData: ShareData = {
-        title: "FairMeal Splitter",
+        title: "SplitBite",
         text,
         files: [file]
       };
@@ -589,7 +580,7 @@ export default function Home() {
         }
       } else {
         await navigator.clipboard.writeText(text);
-        downloadDataUrl(qrDataUrl, "fairmeal-summary-qr.png");
+        downloadDataUrl(qrDataUrl, "splitbite-summary-qr.png");
         setToast("คัดลอกสรุปแล้ว และดาวน์โหลด QR แล้ว");
       }
     } catch {
@@ -612,7 +603,7 @@ export default function Home() {
     (result: PersonResult) => {
       openLineShare(
         [
-          "FairMeal Splitter",
+          "SplitBite",
           buildPersonShareText(result),
           accountName.trim() ? `บัญชี: ${accountName.trim()}` : "ยังไม่ได้กรอกชื่อบัญชี",
           promptpayNumber.trim()
@@ -643,7 +634,7 @@ export default function Home() {
         }
 
         const personText = buildPersonShareText(result);
-        const fallbackName = `${safeFileName(personText.split("\n")[0]) || "fairmeal-card"}.png`;
+        const fallbackName = `${safeFileName(personText.split("\n")[0]) || "splitbite-card"}.png`;
         const file = await exportElementToPng(getShareCardElementId(result.id));
         const status = await shareImageOrDownload(file, fallbackName);
         if (status === "shared") setToast("แชร์การ์ดแล้ว");
@@ -664,7 +655,7 @@ export default function Home() {
       if (!qrCode) return;
       const link = document.createElement("a");
       link.href = qrCode;
-      link.download = `fairmeal-${result.name.replace(/\s+/g, "-")}-${formatMoney(result.totalCents)}.png`;
+      link.download = `splitbite-${result.name.replace(/\s+/g, "-")}-${formatMoney(result.totalCents)}.png`;
       link.click();
     },
     [qrCodes]
@@ -678,12 +669,11 @@ export default function Home() {
   const saveHistorySnapshot = useCallback(() => {
     const snapshot: BillHistoryItem = {
       id: createId(),
-      billName: billName.trim() || "FairMeal bill",
+      billName: billName.trim() || "SplitBite bill",
       date: new Date().toISOString(),
       people,
       sharedItems,
       discountType,
-      discountSplitMode,
       discount,
       serviceMode,
       servicePercent,
@@ -704,7 +694,6 @@ export default function Home() {
     delivery,
     deliveryMode,
     discount,
-    discountSplitMode,
     discountType,
     people,
     roundingMode,
@@ -721,7 +710,6 @@ export default function Home() {
     setPeople(snapshot.people);
     setSharedItems(snapshot.sharedItems);
     setDiscountType(snapshot.discountType);
-    setDiscountSplitMode(snapshot.discountSplitMode);
     setDiscount(snapshot.discount);
     setServiceMode(snapshot.serviceMode);
     setServicePercent(snapshot.servicePercent);
@@ -741,7 +729,6 @@ export default function Home() {
     setPeople([]);
     setSharedItems([]);
     setDiscountType("amount");
-    setDiscountSplitMode("proportional");
     setDiscount("0");
     setServiceMode("percent");
     setServicePercent("0");
@@ -773,7 +760,6 @@ export default function Home() {
       }
     ]);
     setDiscountType("amount");
-    setDiscountSplitMode("proportional");
     setDiscount("20");
     setServiceMode("percent");
     setServicePercent("0");
@@ -783,7 +769,7 @@ export default function Home() {
     setDelivery("0");
     setSplitMode("fair");
     setRoundingMode("none");
-    setBillName("ตัวอย่าง FairMeal");
+    setBillName("ตัวอย่าง SplitBite");
     setQrCodes({});
     setPaymentStatuses({});
     setQrError("");
@@ -882,19 +868,29 @@ export default function Home() {
       <ConfettiBurst show={showConfetti} />
 
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-5 sm:px-6 lg:py-8">
-        <section className="rounded-[2rem] border border-white/80 bg-white/82 p-5 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/78 sm:p-6">
+        <section className="glass-panel p-5 sm:p-6">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-black text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/60 px-3 py-1.5 text-sm font-black text-emerald-700 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-zinc-800/70 dark:text-emerald-300">
                 <Sparkles className="h-4 w-4" />
                 ใส่รายการอาหาร แล้วระบบจะคำนวณให้อัตโนมัติ
               </p>
               <h1 className="mt-4 text-4xl font-black tracking-normal text-zinc-950 dark:text-white sm:text-5xl">
-                FairMeal Splitter
+                SplitBite
               </h1>
               <p className="mt-3 text-base font-semibold leading-7 text-zinc-600 dark:text-zinc-300">
-                หารค่าอาหารแบบแฟร์ สรุปยอดชัด พร้อม QR PromptPay ต่อผู้สั่งในหน้าเดียว
+                หารค่าอาหารแบบแฟร์ พร้อม QR PromptPay
               </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {["PromptPay QR", "OCR Receipt", "แชร์สรุปง่าย"].map((chip) => (
+                  <span
+                    key={chip}
+                    className="rounded-full border border-white/60 bg-white/55 px-3 py-1.5 text-xs font-black text-zinc-700 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-zinc-800/70 dark:text-zinc-200"
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </div>
             </div>
             <div className="grid grid-cols-3 gap-2 sm:min-w-[24rem]">
               <QuickAction icon={RotateCcw} label="ล้างทั้งหมด" onClick={clearAll} />
@@ -908,7 +904,7 @@ export default function Home() {
 
         <div className="grid gap-5 lg:grid-cols-[1fr_24rem] lg:items-start">
           <div className="space-y-5">
-            <section className="rounded-[2rem] border border-zinc-200 bg-white p-4 shadow-soft dark:border-white/10 dark:bg-zinc-900/84 sm:p-5">
+            <section className="glass-panel p-4 sm:p-5">
               <div className="mb-5 flex items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-300">
@@ -921,7 +917,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={addPerson}
-                  className="hidden h-12 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 font-black text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950 sm:flex"
+                  className="ios-primary hidden h-12 items-center justify-center gap-2 rounded-full px-4 font-black focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950 sm:flex"
                 >
                   <Plus className="h-5 w-5" />
                   + เพิ่มผู้สั่ง
@@ -971,7 +967,6 @@ export default function Home() {
 
             <ExpenseSettings
               discountType={discountType}
-              discountSplitMode={discountSplitMode}
               discount={discount}
               serviceMode={serviceMode}
               servicePercent={servicePercent}
@@ -985,10 +980,6 @@ export default function Home() {
                 setDiscount((current) =>
                   value === "percent" ? formatPercentInput(current) : formatMoneyInput(current)
                 );
-                setQrCodes({});
-              }}
-              onDiscountSplitModeChange={(value) => {
-                setDiscountSplitMode(value);
                 setQrCodes({});
               }}
               onDiscountChange={(value) => {
@@ -1098,7 +1089,7 @@ export default function Home() {
           </section>
         )}
 
-        <section className="rounded-[2rem] border border-zinc-200 bg-white p-4 shadow-soft dark:border-white/10 dark:bg-zinc-900/84 sm:p-5">
+        <section className="glass-panel p-4 sm:p-5">
           <div className="mb-5 flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-300">
@@ -1106,7 +1097,7 @@ export default function Home() {
               </p>
               <h2 className="text-2xl font-black text-zinc-950 dark:text-white">ยอดที่ต้องจ่าย</h2>
             </div>
-            <span className="rounded-full bg-zinc-100 px-3 py-1.5 text-sm font-black text-zinc-600 dark:bg-zinc-950 dark:text-zinc-300">
+            <span className="rounded-full border border-white/50 bg-white/55 px-3 py-1.5 text-sm font-black text-zinc-600 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-zinc-800/70 dark:text-zinc-300">
               {calculation.results.length} รายการ
             </span>
           </div>
@@ -1143,7 +1134,7 @@ export default function Home() {
         type="button"
         aria-label="เพิ่มผู้สั่ง"
         onClick={addPerson}
-        className="fixed bottom-5 right-5 z-40 flex h-16 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 font-black text-white shadow-lift shadow-emerald-700/20 transition hover:-translate-y-1 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950 sm:hidden"
+        className="ios-primary fixed bottom-5 right-5 z-40 flex h-16 items-center justify-center gap-2 rounded-full px-5 font-black focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950 sm:hidden"
       >
         <Plus className="h-6 w-6" />
         + เพิ่มผู้สั่ง
@@ -1165,7 +1156,7 @@ function QuickAction({
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-zinc-200 bg-white px-2 text-center text-xs font-black text-zinc-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-900 dark:focus:ring-offset-zinc-950 sm:text-sm"
+      className="ios-secondary flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl px-2 text-center text-xs font-black sm:text-sm"
     >
       <Icon className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
       {label}
@@ -1202,7 +1193,7 @@ function FinalSummaryCard({
   const maskedPromptPay = maskPromptPayNumber(promptpayNumber) || "ยังไม่ได้กรอก PromptPay";
 
   return (
-    <section className="rounded-[2rem] border border-zinc-200 bg-white p-4 shadow-soft dark:border-white/10 dark:bg-zinc-900/84 sm:p-5">
+    <section className="glass-panel p-4 sm:p-5">
       <div className="flex items-center gap-3">
         <span className="grid h-12 w-12 place-items-center rounded-2xl bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300">
           <ReceiptText className="h-6 w-6" />
@@ -1218,7 +1209,7 @@ function FinalSummaryCard({
         <input
           value={billName}
           onChange={(event) => onBillNameChange(event.target.value)}
-          className="h-12 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 text-sm font-black text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/12 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:focus:bg-zinc-950"
+          className="glass-input h-12 w-full rounded-2xl px-4 text-sm font-black"
           placeholder="เช่น ร้านข้าวมื้อเย็น"
           autoComplete="off"
         />
@@ -1237,7 +1228,7 @@ function FinalSummaryCard({
         )}
       </dl>
 
-      <div className="mt-4 rounded-3xl bg-emerald-600 p-4 text-white shadow-lg shadow-emerald-600/20">
+      <div className="mt-4 rounded-3xl bg-gradient-to-r from-emerald-500 to-teal-500 p-4 text-white shadow-lg shadow-emerald-500/25">
         <div className="flex items-end justify-between gap-3">
           <span className="text-sm font-bold text-white/78">ยอดสุทธิ</span>
           <span className="text-3xl font-black tracking-normal">{formatMoney(calculation.netTotalCents)}</span>
@@ -1245,7 +1236,7 @@ function FinalSummaryCard({
         <p className="mt-1 text-right text-sm font-bold text-white/80">บาท</p>
       </div>
 
-      <div className="mt-4 rounded-3xl border border-zinc-100 bg-zinc-50 p-4 text-center dark:border-white/10 dark:bg-zinc-950">
+      <div className="glass-inner mt-4 rounded-3xl p-4 text-center">
         <div className="mb-3 flex items-center justify-center gap-2">
           <QrCode className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
           <p className="text-sm font-black text-zinc-800 dark:text-zinc-100">QR รับเงินกลาง</p>
@@ -1274,7 +1265,7 @@ function FinalSummaryCard({
         type="button"
         onClick={onShare}
         disabled={calculation.results.length === 0 || isSharing}
-        className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3 font-black text-emerald-800 transition hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-200 dark:hover:bg-emerald-400/15 dark:focus:ring-offset-zinc-950"
+        className="ios-primary mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-full px-5 py-3 font-black focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950"
       >
         {isSharing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Share2 className="h-5 w-5" />}
         {isSharing ? "กำลังแชร์..." : "แชร์สรุปทั้งหมด"}
@@ -1284,13 +1275,13 @@ function FinalSummaryCard({
         type="button"
         onClick={onSaveHistory}
         disabled={calculation.results.length === 0}
-        className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-5 py-3 font-black text-zinc-800 transition hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-900 dark:focus:ring-offset-zinc-950"
+        className="ios-secondary mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3 font-black disabled:cursor-not-allowed disabled:opacity-45"
       >
         บันทึกเข้าประวัติ
       </button>
 
       {history.length > 0 && (
-        <div className="mt-4 rounded-3xl bg-zinc-50 p-3 dark:bg-zinc-950">
+        <div className="glass-inner mt-4 rounded-3xl p-3">
           <p className="px-1 text-sm font-black text-zinc-800 dark:text-zinc-100">ประวัติล่าสุด</p>
           <div className="mt-2 space-y-2">
             {history.slice(0, 3).map((item) => (
@@ -1298,7 +1289,7 @@ function FinalSummaryCard({
                 key={item.id}
                 type="button"
                 onClick={() => onLoadHistory(item)}
-                className="flex w-full items-center justify-between gap-3 rounded-2xl bg-white px-3 py-2 text-left transition hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+                className="flex w-full items-center justify-between gap-3 rounded-2xl bg-white/70 px-3 py-2 text-left transition hover:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-zinc-800/80 dark:hover:bg-zinc-800"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-black text-zinc-950 dark:text-white">
@@ -1322,7 +1313,7 @@ function FinalSummaryCard({
 
 function SummaryRow({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-2xl bg-zinc-50 px-4 py-3 text-sm dark:bg-zinc-950">
+    <div className="glass-inner flex items-center justify-between gap-4 rounded-2xl px-4 py-3 text-sm">
       <dt className="font-semibold text-zinc-500 dark:text-zinc-400">{label}</dt>
       <dd className="font-black text-zinc-950 dark:text-zinc-100">{formatMoney(value)} บาท</dd>
     </div>
@@ -1331,7 +1322,7 @@ function SummaryRow({ label, value }: { label: string; value: number }) {
 
 function SummaryTextRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-2xl bg-zinc-50 px-4 py-3 text-sm dark:bg-zinc-950">
+    <div className="glass-inner flex items-center justify-between gap-4 rounded-2xl px-4 py-3 text-sm">
       <dt className="font-semibold text-zinc-500 dark:text-zinc-400">{label}</dt>
       <dd className="font-black text-zinc-950 dark:text-zinc-100">{value}</dd>
     </div>
@@ -1545,7 +1536,6 @@ function readSavedState(): SavedState | null {
         : [],
       discount: typeof parsed.discount === "string" ? parsed.discount : "0",
       discountType: isDiscountType(parsed.discountType) ? parsed.discountType : "amount",
-      discountSplitMode: isDiscountSplitMode(parsed.discountSplitMode) ? parsed.discountSplitMode : "proportional",
       serviceMode: isExpenseMode(parsed.serviceMode) ? parsed.serviceMode : "percent",
       servicePercent: typeof parsed.servicePercent === "string" ? parsed.servicePercent : "0",
       vatMode: isExpenseMode(parsed.vatMode) ? parsed.vatMode : "percent",
@@ -1623,10 +1613,6 @@ function isExpenseMode(value: unknown): value is ExpenseMode {
   return value === "amount" || value === "percent";
 }
 
-function isDiscountSplitMode(value: unknown): value is DiscountSplitMode {
-  return value === "proportional" || value === "equal";
-}
-
 function isRoundingMode(value: unknown): value is RoundingMode {
   return value === "none" || value === "nearest-1" || value === "nearest-5" || value === "nearest-10";
 }
@@ -1641,7 +1627,7 @@ function normalizeHistoryItem(item: Record<string, unknown>): BillHistoryItem | 
   const personIds = new Set(people.map((person) => person.id));
   return {
     id: typeof item.id === "string" ? item.id : createId(),
-    billName: typeof item.billName === "string" ? item.billName : "FairMeal bill",
+    billName: typeof item.billName === "string" ? item.billName : "SplitBite bill",
     date: typeof item.date === "string" ? item.date : new Date().toISOString(),
     people,
     sharedItems: Array.isArray(item.sharedItems)
@@ -1655,7 +1641,6 @@ function normalizeHistoryItem(item: Record<string, unknown>): BillHistoryItem | 
         }))
       : [],
     discountType: isDiscountType(item.discountType) ? item.discountType : "amount",
-    discountSplitMode: isDiscountSplitMode(item.discountSplitMode) ? item.discountSplitMode : "proportional",
     discount: typeof item.discount === "string" ? item.discount : "0",
     serviceMode: isExpenseMode(item.serviceMode) ? item.serviceMode : "percent",
     servicePercent: typeof item.servicePercent === "string" ? item.servicePercent : "0",
