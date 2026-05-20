@@ -132,7 +132,13 @@ export function ResultCard({
 
       <div className="mt-4 grid grid-cols-[1fr_1fr_1.25fr_3.25rem] gap-2">
         <ActionButton icon={Copy} label="Copy" onClick={() => onCopy(amountText)} />
-        <ActionButton icon={MessageCircle} label="LINE" onClick={() => onShareLine(result)} />
+        <ActionButton
+          icon={isExporting ? Loader2 : MessageCircle}
+          label={isExporting ? "กำลังแชร์" : "LINE"}
+          onClick={() => onShareLine(result)}
+          disabled={isExporting}
+          spinning={isExporting}
+        />
         <ActionButton
           icon={isExporting ? Loader2 : Share2}
           label={isExporting ? "กำลังแชร์" : "แชร์การ์ด"}
@@ -233,14 +239,16 @@ export function ResultCard({
         </AnimatePresence>
       </div>
 
-      <ShareCardPreview
-        id={shareCardId}
-        result={result}
-        qrCode={qrCode}
-        accountName={displayAccountName}
-        maskedPromptPay={maskedPromptPay}
-        amountText={amountText}
-      />
+      {isExporting && (
+        <ShareCardPreview
+          id={shareCardId}
+          result={result}
+          qrCode={qrCode}
+          accountName={displayAccountName}
+          maskedPromptPay={maskedPromptPay}
+          amountText={amountText}
+        />
+      )}
     </motion.article>
   );
 }
@@ -278,12 +286,6 @@ function ShareCardPreview({
         </div>
       </div>
 
-      <div className="mt-5 rounded-[1.5rem] bg-gradient-to-r from-emerald-500 to-teal-500 p-4 text-white">
-        <p className="text-sm font-bold text-white/80">ยอดที่ต้องจ่าย</p>
-        <p className="mt-1 text-4xl font-black leading-none">{amountText}</p>
-        <p className="mt-1 text-right text-sm font-bold text-white/80">บาท</p>
-      </div>
-
       <div className="mt-5">
         <p className="text-sm font-black text-zinc-700">รายการอาหาร</p>
         <div className="mt-2 space-y-2">
@@ -305,6 +307,7 @@ function ShareCardPreview({
       </div>
 
       <div className="mt-5 grid gap-2 rounded-[1.5rem] bg-zinc-50 p-4 text-sm">
+        <ShareDetail label="ยอดอาหารรวม" value={result.foodCents} />
         <ShareDetail label="รายการส่วนตัว" value={result.personalFoodCents} />
         <ShareDetail label="รายการแชร์" value={result.sharedFoodCents} />
         <ShareDetail label="ส่วนลด" value={-result.discountCents} />
@@ -314,6 +317,18 @@ function ShareCardPreview({
         {result.roundingAdjustmentCents !== 0 && (
           <ShareDetail label="ปัดเศษ" value={result.roundingAdjustmentCents} />
         )}
+      </div>
+
+      <div className="mt-5 rounded-[1.5rem] bg-gradient-to-r from-emerald-500 to-teal-500 p-4 text-white">
+        <p className="text-sm font-bold text-white/80">ยอดที่ต้องจ่าย</p>
+        <p className="mt-1 text-4xl font-black leading-none">{amountText}</p>
+        <p className="mt-1 text-right text-sm font-bold text-white/80">บาท</p>
+      </div>
+
+      <div className="mt-5 rounded-[1.5rem] bg-zinc-50 px-4 py-3">
+        <p className="text-sm font-black text-zinc-700">โอนที่บัญชี</p>
+        <p className="mt-1 truncate text-base font-black">{accountName}</p>
+        <p className="mt-0.5 text-sm font-bold text-zinc-500">PromptPay: {maskedPromptPay}</p>
       </div>
 
       <div className="mt-5 grid place-items-center rounded-[1.5rem] border border-zinc-100 bg-zinc-50 p-4">
@@ -329,11 +344,6 @@ function ShareCardPreview({
             QR PromptPay
           </div>
         )}
-      </div>
-
-      <div className="mt-5 rounded-[1.5rem] bg-zinc-50 px-4 py-3">
-        <p className="truncate text-base font-black">{accountName}</p>
-        <p className="mt-0.5 text-sm font-bold text-zinc-500">PromptPay: {maskedPromptPay}</p>
       </div>
     </div>
   );

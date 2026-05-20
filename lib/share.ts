@@ -1,11 +1,13 @@
-import { toPng } from "html-to-image";
 import QRCode from "qrcode";
 import generatePromptPayPayload from "promptpay-qr";
 import { normalizePromptPayNumber } from "@/lib/fairmeal";
 
-export async function exportElementToPng(elementId: string): Promise<File> {
+export async function exportElementToPng(elementId: string, fileName = `${elementId}.png`): Promise<File> {
   const element = document.getElementById(elementId);
   if (!element) throw new Error("ไม่พบการ์ดสำหรับ export");
+
+  await waitForImages(element);
+  const { toPng } = await import("html-to-image");
 
   const dataUrl = await toPng(element, {
     cacheBust: true,
@@ -13,19 +15,21 @@ export async function exportElementToPng(elementId: string): Promise<File> {
     backgroundColor: "#ffffff"
   });
 
-  return dataUrlToFile(dataUrl, `${elementId}.png`);
+  return dataUrlToFile(dataUrl, fileName);
 }
 
 export async function shareImageOrDownload(
   file: File,
-  fallbackName: string
+  fallbackName: string,
+  text?: string
 ): Promise<"shared" | "downloaded" | "cancelled"> {
   const navigatorWithShare = navigator as Navigator & {
     canShare?: (data: ShareData) => boolean;
   };
   const shareData: ShareData = {
     files: [file],
-    title: fallbackName
+    title: fallbackName,
+    ...(text ? { text } : {})
   };
 
   if (
@@ -41,6 +45,9 @@ export async function shareImageOrDownload(
     }
   }
 
+  if (text) {
+    await navigator.clipboard.writeText(text);
+  }
   downloadFile(file, fallbackName);
   return "downloaded";
 }
@@ -74,4 +81,19 @@ function downloadFile(file: File, fallbackName: string) {
   link.download = fallbackName;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function waitForImages(element: HTMLElement) {
+  const images = Array.from(element.querySelectorAll("img"));
+  await Promise.all(
+    images.map((image) => {
+      if (image.complete && image.naturalWidth > 0) return Promise.resolve();
+      return new Promise<void>((resolve, reject) => {
+        image.addEventListener("load", () => resolve(), { once: true });
+        image.addEventListener("error", () => reject(new Error("โหลดรูปสำหรับ export ไม่สำเร็จ")), {
+          once: true
+        });
+      });
+    })
+  );
 }

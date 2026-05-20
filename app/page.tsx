@@ -23,6 +23,7 @@ import { ReceiptOcrPanel } from "@/components/ReceiptOcrPanel";
 import { ResultCard } from "@/components/ResultCard";
 import { SharedItemsPanel } from "@/components/SharedItemsPanel";
 import { SplitMethodTabs } from "@/components/SplitMethodTabs";
+import { SummaryShareCard } from "@/components/SummaryShareCard";
 import { SummaryBar } from "@/components/SummaryBar";
 import {
   buildAllSummaryText,
@@ -54,8 +55,6 @@ import {
 } from "@/lib/fairmeal";
 import type { OcrReceiptResult } from "@/lib/ocr";
 import {
-  dataUrlToFile,
-  downloadDataUrl,
   exportElementToPng,
   generatePromptPayQrWithoutAmount,
   shareImageOrDownload
@@ -557,31 +556,16 @@ export default function Home() {
         promptpayNumber
       });
       const qrDataUrl = summaryQrCode || (await generatePromptPayQrWithoutAmount(cleanedPromptPay));
-      if (!summaryQrCode) setSummaryQrCode(qrDataUrl);
-      const file = await dataUrlToFile(qrDataUrl, "splitbite-summary-qr.png");
-      const shareData: ShareData = {
-        title: "SplitBite",
-        text,
-        files: [file]
-      };
-      const navigatorWithShare = navigator as Navigator & {
-        canShare?: (data: ShareData) => boolean;
-      };
-
-      if (
-        typeof navigatorWithShare.share === "function" &&
-        (!navigatorWithShare.canShare || navigatorWithShare.canShare(shareData))
-      ) {
-        try {
-          await navigatorWithShare.share(shareData);
-          setToast("แชร์สรุปทั้งหมดแล้ว");
-        } catch (error) {
-          if (!(error instanceof DOMException && error.name === "AbortError")) throw error;
-        }
-      } else {
-        await navigator.clipboard.writeText(text);
-        downloadDataUrl(qrDataUrl, "splitbite-summary-qr.png");
-        setToast("คัดลอกสรุปแล้ว และดาวน์โหลด QR แล้ว");
+      if (!summaryQrCode) {
+        setSummaryQrCode(qrDataUrl);
+      }
+      await waitForNextPaint();
+      const fallbackName = `${safeFileName(billName.trim() || "splitbite-summary") || "splitbite-summary"}.png`;
+      const file = await exportElementToPng(getSummaryShareCardElementId(), fallbackName);
+      const status = await shareImageOrDownload(file, fallbackName, text);
+      if (status === "shared") setToast("แชร์สรุปทั้งหมดแล้ว");
+      if (status === "downloaded") {
+        setToast("คัดลอกข้อความแล้ว และดาวน์โหลดรูปสรุปแล้ว กรุณาส่งต่อใน LINE");
       }
     } catch {
       setQrError("แชร์สรุปทั้งหมดไม่สำเร็จ กรุณาลองอีกครั้ง");
@@ -599,22 +583,6 @@ export default function Home() {
     validation.promptPayError
   ]);
 
-  const sharePersonToLine = useCallback(
-    (result: PersonResult) => {
-      openLineShare(
-        [
-          "SplitBite",
-          buildPersonShareText(result),
-          accountName.trim() ? `บัญชี: ${accountName.trim()}` : "ยังไม่ได้กรอกชื่อบัญชี",
-          promptpayNumber.trim()
-            ? `PromptPay: ${maskPromptPayNumber(promptpayNumber)}`
-            : "ยังไม่ได้กรอก PromptPay"
-        ].join("\n")
-      );
-    },
-    [accountName, promptpayNumber]
-  );
-
   const sharePersonCard = useCallback(
     async (result: PersonResult) => {
       setQrError("");
@@ -626,6 +594,7 @@ export default function Home() {
 
       setExportingPersonId(result.id);
       try {
+        await waitForNextPaint();
         let qrCode = qrCodes[result.id];
         if (!qrCode) {
           qrCode = await generatePromptPayQrWithAmount(promptpayNumber, result.totalCents);
@@ -633,12 +602,23 @@ export default function Home() {
           await waitForNextPaint();
         }
 
-        const personText = buildPersonShareText(result);
-        const fallbackName = `${safeFileName(personText.split("\n")[0]) || "splitbite-card"}.png`;
-        const file = await exportElementToPng(getShareCardElementId(result.id));
-        const status = await shareImageOrDownload(file, fallbackName);
+        const personText = [
+          "SplitBite",
+          buildPersonShareText(result),
+          "",
+          "โอนที่บัญชี:",
+          accountName.trim() || "ยังไม่ได้กรอกชื่อบัญชี",
+          promptpayNumber.trim()
+            ? `PromptPay: ${maskPromptPayNumber(promptpayNumber)}`
+            : "ยังไม่ได้กรอก PromptPay"
+        ].join("\n");
+        const fallbackName = `${safeFileName(`${result.name}-${formatMoney(result.totalCents)}`) || "splitbite-card"}.png`;
+        const file = await exportElementToPng(getShareCardElementId(result.id), fallbackName);
+        const status = await shareImageOrDownload(file, fallbackName, personText);
         if (status === "shared") setToast("แชร์การ์ดแล้ว");
-        if (status === "downloaded") setToast("ดาวน์โหลดการ์ด PNG แล้ว");
+        if (status === "downloaded") {
+          setToast("คัดลอกข้อความแล้ว และดาวน์โหลดรูปการ์ดแล้ว กรุณาส่งต่อใน LINE");
+        }
       } catch {
         setQrError("แชร์การ์ดไม่สำเร็จ กรุณาลองอีกครั้ง");
       } finally {
@@ -1119,7 +1099,7 @@ export default function Home() {
                     isExporting={exportingPersonId === result.id}
                     onStatusChange={changePaymentStatus}
                     onCopy={copyAmount}
-                    onShareLine={sharePersonToLine}
+                    onShareLine={sharePersonCard}
                     onShareCard={sharePersonCard}
                     onSaveQr={saveQr}
                   />
@@ -1128,6 +1108,17 @@ export default function Home() {
             )}
           </AnimatePresence>
         </section>
+
+        {sharingSummary && (
+          <SummaryShareCard
+            id={getSummaryShareCardElementId()}
+            calculation={calculation}
+            billName={billName}
+            accountName={accountName}
+            promptpayNumber={promptpayNumber}
+            qrCode={summaryQrCode}
+          />
+        )}
       </div>
 
       <button
@@ -1690,7 +1681,11 @@ async function generatePromptPayQrWithAmount(promptpayNumber: string, totalCents
 }
 
 function getShareCardElementId(resultId: string) {
-  return `fairmeal-share-card-${resultId}`;
+  return `splitbite-share-card-${resultId}`;
+}
+
+function getSummaryShareCardElementId() {
+  return "splitbite-summary-share-card";
 }
 
 function safeFileName(value: string) {
@@ -1704,11 +1699,6 @@ function safeFileName(value: string) {
 async function waitForNextPaint() {
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-}
-
-function openLineShare(message: string) {
-  const url = `https://line.me/R/share?text=${encodeURIComponent(message)}`;
-  window.open(url, "_blank");
 }
 
 function triggerConfetti(setShowConfetti: (value: boolean) => void) {
