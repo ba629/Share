@@ -35,7 +35,6 @@ type ResultCardProps = {
   accountName: string;
   promptpayNumber: string;
   paymentStatus: PaymentStatus;
-  shareCardId: string;
   isExporting: boolean;
   onStatusChange: (id: string, status: PaymentStatus) => void;
   onCopy: (amountText: string) => void;
@@ -50,7 +49,6 @@ export function ResultCard({
   accountName,
   promptpayNumber,
   paymentStatus,
-  shareCardId,
   isExporting,
   onStatusChange,
   onCopy,
@@ -239,40 +237,36 @@ export function ResultCard({
         </AnimatePresence>
       </div>
 
-      {isExporting && (
-        <ShareCardPreview
-          id={shareCardId}
-          result={result}
-          qrCode={qrCode}
-          accountName={displayAccountName}
-          maskedPromptPay={maskedPromptPay}
-          amountText={amountText}
-        />
-      )}
     </motion.article>
   );
 }
 
-function ShareCardPreview({
+export function PersonShareCard({
   id,
+  shareCardRef,
   result,
   qrCode,
   accountName,
-  maskedPromptPay,
-  amountText
+  promptpayNumber
 }: {
   id: string;
+  shareCardRef: (element: HTMLDivElement | null) => void;
   result: PersonResult;
   qrCode?: string;
   accountName: string;
-  maskedPromptPay: string;
-  amountText: string;
+  promptpayNumber: string;
 }) {
+  const amountText = formatMoney(result.totalCents);
+  const displayAccountName = accountName.trim() || "ยังไม่ได้กรอกชื่อบัญชี";
+  const maskedPromptPay = maskPromptPayNumber(promptpayNumber) || "ยังไม่ได้กรอก PromptPay";
+
   return (
     <div
       id={id}
+      ref={shareCardRef}
       aria-hidden="true"
-      className="fixed left-[-10000px] top-0 w-[390px] overflow-hidden rounded-[2rem] bg-white p-6 text-zinc-950 shadow-none"
+      className="pointer-events-none fixed left-[-10000px] top-0 w-[420px] overflow-hidden rounded-[2rem] bg-white p-6 text-zinc-950 opacity-100 shadow-none"
+      style={{ zIndex: -1 }}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
@@ -327,7 +321,7 @@ function ShareCardPreview({
 
       <div className="mt-5 rounded-[1.5rem] bg-zinc-50 px-4 py-3">
         <p className="text-sm font-black text-zinc-700">โอนที่บัญชี</p>
-        <p className="mt-1 truncate text-base font-black">{accountName}</p>
+        <p className="mt-1 truncate text-base font-black">{displayAccountName}</p>
         <p className="mt-0.5 text-sm font-bold text-zinc-500">PromptPay: {maskedPromptPay}</p>
       </div>
 
@@ -337,6 +331,7 @@ function ShareCardPreview({
           <img
             src={qrCode}
             alt=""
+            data-share-qr="true"
             className="h-auto w-[220px] rounded-2xl bg-white p-2"
           />
         ) : (

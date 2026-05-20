@@ -5,6 +5,7 @@ import { formatMoney, maskPromptPayNumber } from "@/lib/fairmeal";
 
 type SummaryShareCardProps = {
   id: string;
+  shareCardRef: (element: HTMLDivElement | null) => void;
   calculation: CalculationResult;
   billName: string;
   accountName: string;
@@ -14,6 +15,7 @@ type SummaryShareCardProps = {
 
 export function SummaryShareCard({
   id,
+  shareCardRef,
   calculation,
   billName,
   accountName,
@@ -27,8 +29,10 @@ export function SummaryShareCard({
   return (
     <div
       id={id}
+      ref={shareCardRef}
       aria-hidden="true"
-      className="fixed left-[-10000px] top-0 w-[430px] overflow-hidden rounded-[2rem] bg-white p-6 text-zinc-950 shadow-none"
+      className="pointer-events-none fixed left-[-10000px] top-0 w-[420px] overflow-hidden rounded-[2rem] bg-white p-6 text-zinc-950 opacity-100 shadow-none"
+      style={{ zIndex: -1 }}
     >
       <div className="rounded-[1.75rem] bg-gradient-to-br from-emerald-500 to-teal-500 p-5 text-white">
         <p className="text-xs font-black uppercase tracking-[0.18em] text-white/75">SplitBite</p>
@@ -117,6 +121,7 @@ export function SummaryShareCard({
             <img
               src={qrCode}
               alt=""
+              data-share-qr="true"
               className="h-auto w-[240px] rounded-2xl bg-white p-2"
             />
           ) : (

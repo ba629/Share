@@ -14,13 +14,13 @@ import {
   Share2,
   Sparkles
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccountProfilePanel } from "@/components/AccountProfilePanel";
 import { EmptyState } from "@/components/EmptyState";
 import { ExpenseSettings } from "@/components/ExpenseSettings";
 import { PersonCard } from "@/components/PersonCard";
 import { ReceiptOcrPanel } from "@/components/ReceiptOcrPanel";
-import { ResultCard } from "@/components/ResultCard";
+import { PersonShareCard, ResultCard } from "@/components/ResultCard";
 import { SharedItemsPanel } from "@/components/SharedItemsPanel";
 import { SplitMethodTabs } from "@/components/SplitMethodTabs";
 import { SummaryShareCard } from "@/components/SummaryShareCard";
@@ -128,6 +128,9 @@ export default function Home() {
   const [billName, setBillName] = useState("");
   const [qrCodes, setQrCodes] = useState<Record<string, string>>({});
   const [summaryQrCode, setSummaryQrCode] = useState("");
+  const [shareSummaryQrCode, setShareSummaryQrCode] = useState("");
+  const [sharePersonResult, setSharePersonResult] = useState<PersonResult | null>(null);
+  const [sharePersonQrCode, setSharePersonQrCode] = useState("");
   const [paymentStatuses, setPaymentStatuses] = useState<Record<string, PaymentStatus>>({});
   const [history, setHistory] = useState<BillHistoryItem[]>([]);
   const [toast, setToast] = useState("");
@@ -137,6 +140,8 @@ export default function Home() {
   const [hydrated, setHydrated] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const personShareCardRef = useRef<HTMLDivElement | null>(null);
+  const summaryShareCardRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const savedState = readSavedState();
@@ -559,18 +564,20 @@ export default function Home() {
       if (!summaryQrCode) {
         setSummaryQrCode(qrDataUrl);
       }
+      setShareSummaryQrCode(qrDataUrl);
       await waitForNextPaint();
       const fallbackName = `${safeFileName(billName.trim() || "splitbite-summary") || "splitbite-summary"}.png`;
-      const file = await exportElementToPng(getSummaryShareCardElementId(), fallbackName);
+      const file = await exportElementToPng(summaryShareCardRef.current, fallbackName);
       const status = await shareImageOrDownload(file, fallbackName, text);
       if (status === "shared") setToast("แชร์สรุปทั้งหมดแล้ว");
       if (status === "downloaded") {
         setToast("คัดลอกข้อความแล้ว และดาวน์โหลดรูปสรุปแล้ว กรุณาส่งต่อใน LINE");
       }
     } catch {
-      setQrError("แชร์สรุปทั้งหมดไม่สำเร็จ กรุณาลองอีกครั้ง");
+      setQrError("สร้างรูปแชร์ไม่สำเร็จ กรุณาลองใหม่");
     } finally {
       setSharingSummary(false);
+      setShareSummaryQrCode("");
       window.setTimeout(() => setToast(""), 2200);
     }
   }, [
@@ -594,13 +601,14 @@ export default function Home() {
 
       setExportingPersonId(result.id);
       try {
-        await waitForNextPaint();
         let qrCode = qrCodes[result.id];
         if (!qrCode) {
           qrCode = await generatePromptPayQrWithAmount(promptpayNumber, result.totalCents);
           setQrCodes((current) => ({ ...current, [result.id]: qrCode }));
-          await waitForNextPaint();
         }
+        setSharePersonResult(result);
+        setSharePersonQrCode(qrCode);
+        await waitForNextPaint();
 
         const personText = [
           "SplitBite",
@@ -613,16 +621,19 @@ export default function Home() {
             : "ยังไม่ได้กรอก PromptPay"
         ].join("\n");
         const fallbackName = `${safeFileName(`${result.name}-${formatMoney(result.totalCents)}`) || "splitbite-card"}.png`;
-        const file = await exportElementToPng(getShareCardElementId(result.id), fallbackName);
+        const file = await exportElementToPng(personShareCardRef.current, fallbackName);
         const status = await shareImageOrDownload(file, fallbackName, personText);
         if (status === "shared") setToast("แชร์การ์ดแล้ว");
         if (status === "downloaded") {
           setToast("คัดลอกข้อความแล้ว และดาวน์โหลดรูปการ์ดแล้ว กรุณาส่งต่อใน LINE");
         }
       } catch {
-        setQrError("แชร์การ์ดไม่สำเร็จ กรุณาลองอีกครั้ง");
+        setQrError("สร้างรูปแชร์ไม่สำเร็จ กรุณาลองใหม่");
       } finally {
         setExportingPersonId("");
+        setSharePersonResult(null);
+        setSharePersonQrCode("");
+        personShareCardRef.current = null;
         window.setTimeout(() => setToast(""), 2000);
       }
     },
@@ -1095,7 +1106,6 @@ export default function Home() {
                     accountName={accountName}
                     promptpayNumber={promptpayNumber}
                     paymentStatus={paymentStatuses[result.id] ?? "pending"}
-                    shareCardId={getShareCardElementId(result.id)}
                     isExporting={exportingPersonId === result.id}
                     onStatusChange={changePaymentStatus}
                     onCopy={copyAmount}
@@ -1109,14 +1119,30 @@ export default function Home() {
           </AnimatePresence>
         </section>
 
+        {sharePersonResult && (
+          <PersonShareCard
+            id={getShareCardElementId(sharePersonResult.id)}
+            shareCardRef={(element) => {
+              personShareCardRef.current = element;
+            }}
+            result={sharePersonResult}
+            qrCode={sharePersonQrCode}
+            accountName={accountName}
+            promptpayNumber={promptpayNumber}
+          />
+        )}
+
         {sharingSummary && (
           <SummaryShareCard
             id={getSummaryShareCardElementId()}
+            shareCardRef={(element) => {
+              summaryShareCardRef.current = element;
+            }}
             calculation={calculation}
             billName={billName}
             accountName={accountName}
             promptpayNumber={promptpayNumber}
-            qrCode={summaryQrCode}
+            qrCode={shareSummaryQrCode}
           />
         )}
       </div>
